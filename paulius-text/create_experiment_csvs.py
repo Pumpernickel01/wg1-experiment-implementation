@@ -192,6 +192,27 @@ def generate_experiment_csv(
         writer.writeheader()
         writer.writerows(experiment_rows)
 
+    # Also update the stimulus order versions CSV to use only these 4 stimuli
+    # Get the stimulus IDs in the order they appear in experiment_rows
+    stimulus_ids_in_order = [row['stimulus_id'] for row in experiment_rows]
+
+    # Update stimulus_order_versions CSV
+    config_dir = Path(output_csv_path).parent / 'config'
+    order_csv_path = config_dir / 'stimulus_order_versions_lt_lt_1.csv'
+
+    if order_csv_path.exists():
+        # Create a simple order with just our 4 stimuli (no practice for pilot)
+        with open(order_csv_path, 'w', encoding='utf-8', newline='') as f:
+            writer = csv.writer(f)
+            # Header: version_number, participant_id, trial_1, trial_2, trial_3, trial_4
+            writer.writerow(['version_number', 'participant_id', 'trial_1', 'trial_2', 'trial_3', 'trial_4'])
+            # Single version with our 4 randomized stimuli
+            writer.writerow([1, ''] + stimulus_ids_in_order)
+
+        if verbose:
+            print(f"Updated stimulus order CSV: {order_csv_path}")
+            print(f"Stimulus order: {', '.join(map(str, stimulus_ids_in_order))}")
+
     if verbose:
         print("\n" + "=" * 80)
         print("SUCCESS!")

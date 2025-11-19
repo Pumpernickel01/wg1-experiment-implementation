@@ -60,11 +60,8 @@ def get_stimuli_screens(
         encoding='utf8'
     )
 
-    question_randomization_df = pd.read_csv(
-        constants.QUESTION_RANDOMIZATION_CSV,
-        sep=',',
-        encoding='utf8'
-    )
+    # Note: Question randomization is now done dynamically per stimulus
+    # based on available questions, not from a pre-defined CSV
 
     stimulus_order = stimulus_randomization_df[stimulus_randomization_df.version_number == order_version]
     try:
@@ -120,16 +117,30 @@ def get_stimuli_screens(
         # for the minimal session there are fewer questions
         # the test session can have fewer questions because not all stimuli are there
         if not session_mode.value == 'minimal' and not session_mode.value == 'test':
-            if stimulus_type == 'practice' and not num_questions == 2:
+            if stimulus_type == 'practice' and num_questions < 2:
                 raise ValueError(
                     f'Practice stimulus {stimulus_id, stimulus_name} has {num_questions} questions, '
-                    f'but should have 2!'
+                    f'but should have at least 2!'
                     )
-            elif stimulus_type == 'experiment' and not num_questions == 6:
+            elif stimulus_type == 'experiment' and num_questions < 3:
                 raise ValueError(
                     f'Experimental stimulus {stimulus_id, stimulus_name} has {num_questions}'
-                    f' questions, but should have 6!'
+                    f' questions, but should have at least 3!'
                     )
+
+        # Randomly sample questions if there are more than needed
+        # Practice stimuli need 2 questions, experimental stimuli need 3
+        required_questions = 2 if stimulus_type == 'practice' else 3
+        if num_questions > required_questions and not session_mode.value == 'minimal' and not session_mode.value == 'test':
+            question_sub_df = question_sub_df.sample(n=required_questions, random_state=None)
+            logfile.write(
+                [
+                    get_time(),
+                    'action',
+                    f'randomly selected {required_questions} questions from {num_questions} available for stimulus {stimulus_id}',
+                    path_question_csv, 'question sampling',
+                ]
+            )
 
         for col in stimulus_row.keys():
 
@@ -164,52 +175,34 @@ def get_stimuli_screens(
 
         questions = []
 
-        # sample one question order for this trial
-        question_order = question_randomization_df.sample(1)
+        # Randomly shuffle the questions that exist for this stimulus
+        # This replaces the pre-defined question order system since each stimulus
+        # has different questions available
+        question_sub_df_shuffled = question_sub_df.sample(frac=1, random_state=None).reset_index(drop=True)
 
-        question_order_version_no = question_order['question_order_version'].values[0]
+        # Create a question order identifier for logging
+        question_identifiers = []
+        for _, q_row in question_sub_df_shuffled.iterrows():
+            cond = str(q_row['condition_no'])
+            qno = str(q_row['question_no'])
+            question_identifiers.append(cond + qno)
+
         logfile.write(
             [
                 get_time(),
                 'action',
-                f'using question order version {question_order_version_no} for stimulus {stimulus_id}, trial {trial_id}',
+                f'using randomized question order {question_identifiers} for stimulus {stimulus_id}, trial {trial_id}',
                 path_question_csv, 'question order',
             ]
         )
 
-        question_order.drop(columns=['question_order_version'], inplace=True)
+        question_order_versions.append(['random_shuffle'] + question_identifiers)
 
-        # convert the question order to a list
-        question_order = question_order.values[0].tolist()
-        question_order_versions.append([question_order_version_no] + question_order)
-
-        for question_number in question_order:
-
-            question_number = str(question_number)
-            condition_no = question_number[0]
-            question_no = question_number[1]
-
-            # get the question row
-            row = question_sub_df[(question_sub_df['condition_no'] == int(condition_no))
-                                  & (question_sub_df['question_no'] == int(question_no))]
-
-            if len(row) > 1 and not session_mode.value == 'minimal' and not session_mode.value == 'test':
-                raise ValueError(f'There seems to be more than one question with question_no {question_no} and '
-                                 f'condition_no {condition_no} for stimulus_id {stimulus_id}!')
-
-            # for practice stimuli, test and minimal sessions, there are not 6 questions, so we need
-            # to skip the ones that are not there
-            # for the core dataset it is checked previously that there is the correct number of questions
-            if len(row) == 0:
-                if session_mode.value == 'minimal' or session_mode.value == 'test' or stimulus_type == 'practice':
-                    continue
-                raise ValueError(f'There seems to be no question with no {question_no} and '
-                                 f'condition {condition_no} for stimulus {stimulus_id}!')
-
-            # get the question row
-            row = row.iloc[0]
+        for idx, row in question_sub_df_shuffled.iterrows():
 
             snippet_no = row['snippet_no']
+            condition_no = int(row['condition_no'])
+            question_no = int(row['question_no'])
 
             # the question id is a 4 or 5 digit number that is unique for each question
             question_id = str(stimulus_id) + str(snippet_no) + str(condition_no) + str(question_no)
@@ -305,7 +298,12 @@ def get_stimuli_screens(
              'pages': screens, 'questions': questions, 'stimulus_type': stimulus_type}
             )
 
-    question_order_df = pd.DataFrame(question_order_versions, columns=question_randomization_df.columns, index=[
+    # Create DataFrame with dynamic columns based on the actual question order data
+    # Each row has ['random_shuffle', question1, question2, question3, ...]
+    max_questions = max(len(row) - 1 for row in question_order_versions) if question_order_versions else 0
+    column_names = ['randomization_type'] + [f'question_{i+1}' for i in range(max_questions)]
+
+    question_order_df = pd.DataFrame(question_order_versions, columns=column_names, index=[
         f'trial_{i}' for i in range(len(question_order_versions))
     ])
 
