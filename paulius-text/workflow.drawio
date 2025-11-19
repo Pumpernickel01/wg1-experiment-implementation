@@ -1,0 +1,79 @@
+<mxfile host="65bd71144e">
+    <diagram id="ID7RnpApJwjV7mY7mqlY" name="Page-1">
+        <mxGraphModel dx="1856" dy="810" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="welcome_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="360" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="empty_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="265" y="450" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="fixation_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="265" y="640" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="optinal_break_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="265" y="740" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="final_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="265" y="840" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="practice screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="265" y="940" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="transition_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="660" y="360" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="informed_consent_screen&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="480" y="410" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="instruction_screen_2" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="435" y="640" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="instruction_screen_3" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="435" y="740" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="instruction_screen_1" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="435" y="840" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="subject_difficulty_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="435" y="940" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="familiarity_rating_screen_1" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="20" y="340" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="&lt;span style=&quot;color: rgb(0, 0, 0);&quot;&gt;familiarity_rating_screen_2&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="440" width="160" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="camera_setup_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="635" y="830" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" value="validation_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="635" y="930" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="recalibration_screen" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="635" y="1030" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="participant_instructions_images_lt_lt_*&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="970" y="30" width="250" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="&lt;div&gt;question_images_lt_lt_*&lt;/div&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="970" y="130" width="250" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="&lt;div&gt;stimuli_images_lt_lt_*&lt;/div&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                    <mxGeometry x="970" y="230" width="250" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="Instrukcijų folderis, kuriame yra instrukcijos, pradinis, pabaigos ir pandomieji vaizdai." style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="1240" y="50" width="470" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" value="Klausimų folderis, kuriame yra tiktais klausimų nuotraukos" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="1240" y="155" width="330" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="Teksto folderis, kuriamia yra tiktais skaitomo testo nuotraukos" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="1240" y="258" width="350" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

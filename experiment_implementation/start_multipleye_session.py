@@ -359,6 +359,28 @@ def start_experiment_session():
                                                   "Please contact the experiment team to obtain the real images."
                                                   "Please confirm to proceed.")
 
+        # Generate randomized stimuli CSV before starting experiment
+        from utils.randomize_stimuli import generate_experiment_csv
+
+        # Define paths for randomization
+        data_dir = constants.EXP_ROOT_PATH / f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}'
+        human_stimuli_dir = data_dir / f'stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/HUMAN_stimuli'
+        machine_stimuli_dir = data_dir / f'stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/MACHINE_stimuli'
+        output_csv = data_dir / f'multipleye_stimuli_experiment_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}_with_img_paths.csv'
+        human_relative_path = f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/HUMAN_stimuli'
+        machine_relative_path = f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/MACHINE_stimuli'
+
+        print("\n" + "=" * 80)
+        print("GENERATING RANDOMIZED STIMULI ORDER...")
+        print("=" * 80)
+        generate_experiment_csv(
+            str(human_stimuli_dir),
+            str(machine_stimuli_dir),
+            str(output_csv),
+            human_relative_path,
+            machine_relative_path,
+            verbose=True
+        )
 
         # !!! THIS IMPORT CANNOT BE MOVED SOMEWHERE ELSE; OTHERWISE THE PROGRAM GETS REALLY SLOW !!!
         from experiment.run_experiment import run_experiment

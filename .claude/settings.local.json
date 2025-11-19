@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python copy_images_to_experiment_folders.py:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
