@@ -54,8 +54,9 @@ STIMULI_IMAGES_CSV = IMAGE_CONFIG['stimuli_images_csv']
 PARTICIPANT_INSTRUCTIONS_CSV = IMAGE_CONFIG['participant_instruction_csv']
 PARTICIPANT_INSTRUCTIONS_DIR = IMAGE_CONFIG['other_screens_dir']
 
-STIMULUS_RANDOMIZATION_CSV = EXP_ROOT_PATH / IMAGE_CONFIG['stimulus_order_versions_csv']
-QUESTION_RANDOMIZATION_CSV = EXP_ROOT_PATH / IMAGE_CONFIG['question_order_versions_csv']
+# NOTE: These old randomization CSVs are no longer used - replaced by participant_text_assignments.csv
+# STIMULUS_RANDOMIZATION_CSV = EXP_ROOT_PATH / IMAGE_CONFIG['stimulus_order_versions_csv']
+# QUESTION_RANDOMIZATION_CSV = EXP_ROOT_PATH / IMAGE_CONFIG['question_order_versions_csv']
 
 VERSION_START = IMAGE_CONFIG['VERSION_START']
 NUM_VERSIONS = IMAGE_CONFIG['NUM_PERMUTATIONS']

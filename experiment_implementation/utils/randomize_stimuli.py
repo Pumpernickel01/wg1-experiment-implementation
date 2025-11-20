@@ -192,52 +192,6 @@ def generate_experiment_csv(
         writer.writeheader()
         writer.writerows(experiment_rows)
 
-    # Also update the stimulus order versions CSV to use only these 4 stimuli
-    # Get the stimulus IDs in the order they appear in experiment_rows
-    stimulus_ids_in_order = [row['stimulus_id'] for row in experiment_rows]
-
-    # Update stimulus_order_versions CSV (only if it doesn't exist or is empty)
-    config_dir = Path(output_csv_path).parent / 'config'
-    order_csv_path = config_dir / 'stimulus_order_versions_lt_lt_1.csv'
-
-    # Check if we need to create/regenerate the file
-    should_generate = False
-    if not order_csv_path.exists():
-        should_generate = True
-    else:
-        # Check if file has valid data with participant assignments
-        try:
-            with open(order_csv_path, 'r', encoding='utf-8') as f:
-                reader = csv.DictReader(f)
-                rows = list(reader)
-                # If file is empty or has no versions, regenerate
-                if len(rows) == 0:
-                    should_generate = True
-                elif verbose:
-                    # File exists with data - preserve it!
-                    assigned_count = sum(1 for row in rows if row.get('participant_id', '').strip())
-                    print(f"Preserving existing stimulus order CSV: {order_csv_path}")
-                    print(f"  - {len(rows)} versions, {assigned_count} assigned to participants")
-        except:
-            should_generate = True
-
-    if should_generate:
-        # Generate 10 different randomized orders of the 4 stimuli
-        with open(order_csv_path, 'w', encoding='utf-8', newline='') as f:
-            writer = csv.writer(f)
-            # Header: version_number, participant_id, trial_1, trial_2, trial_3, trial_4
-            writer.writerow(['version_number', 'participant_id', 'trial_1', 'trial_2', 'trial_3', 'trial_4'])
-
-            # Generate 10 different randomized orders
-            for version_num in range(1, 11):
-                shuffled_order = stimulus_ids_in_order.copy()
-                random.shuffle(shuffled_order)
-                writer.writerow([version_num, ''] + shuffled_order)
-
-        if verbose:
-            print(f"Generated new stimulus order CSV: {order_csv_path}")
-            print(f"Created 10 randomized stimulus order versions")
-
     if verbose:
         print("\n" + "=" * 80)
         print("SUCCESS!")
@@ -250,7 +204,8 @@ def generate_experiment_csv(
         print(f"  - Image paths pointing to organized HUMAN_stimuli and MACHINE_stimuli folders")
         print("\n" + "=" * 80)
 
-    return True
+    # Return the experiment rows for tracking purposes
+    return experiment_rows
 
 
 def main():

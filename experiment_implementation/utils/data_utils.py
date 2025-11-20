@@ -54,25 +54,13 @@ def get_stimuli_screens(
     question_df = pd.read_csv(path_question_csv, sep=',', encoding='utf8')
     question_df.dropna(subset=['stimulus_id'], inplace=True)
 
-    stimulus_randomization_df = pd.read_csv(
-        constants.STIMULUS_RANDOMIZATION_CSV,
-        sep=',',
-        encoding='utf8'
-    )
-
     # Note: Question randomization is now done dynamically per stimulus
     # based on available questions, not from a pre-defined CSV
 
-    stimulus_order = stimulus_randomization_df[stimulus_randomization_df.version_number == order_version]
-    try:
-        stimulus_order = stimulus_order[[c for c in stimulus_order.columns if c.startswith('trial') or c.startswith('practice_trial')]].values[0].tolist()
-    except IndexError:
-        raise ValueError(f'No stimulus order found for version {order_version}!')
-
-    # if we run the exp in test mode or minimal mode, we just take the items that are there
-    # in test mode there can be stimuli missing that will be there in the final experiment
-    if session_mode.value == 'test' or session_mode.value == 'minimal':
-        stimulus_order = stimulus_df['stimulus_id'].tolist()
+    # For test/minimal mode: use all stimuli from the CSV in order
+    # For core/pilot mode: use all stimuli from the CSV in order (order was randomized during generation)
+    # The randomization now happens in randomize_stimuli.py, not here
+    stimulus_order = stimulus_df['stimulus_id'].tolist()
 
     continue_now = False
     total_page_count = 0
@@ -130,8 +118,9 @@ def get_stimuli_screens(
 
         # Randomly sample questions if there are more than needed
         # Practice stimuli need 2 questions, experimental stimuli need 3
+        # Test/minimal sessions now also use 3 questions per text (like real experiment)
         required_questions = 2 if stimulus_type == 'practice' else 3
-        if num_questions > required_questions and not session_mode.value == 'minimal' and not session_mode.value == 'test':
+        if num_questions > required_questions:
             question_sub_df = question_sub_df.sample(n=required_questions, random_state=None)
             logfile.write(
                 [

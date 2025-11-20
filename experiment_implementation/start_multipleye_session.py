@@ -18,20 +18,13 @@ PARENT_FOLDER = Path(__file__).parent
 LANG_DIR = PARENT_FOLDER / 'ui_data/interface_language/'
 IMAGE_DIR = PARENT_FOLDER / 'ui_data/interface_icons/'
 
-if os.path.exists(
-        PARENT_FOLDER / f'data/stimuli_MultiplEYE_{local_config.LANGUAGE}_{local_config.COUNTRY_CODE}_'
-                        f'{local_config.CITY}_{local_config.LAB_NUMBER}_{local_config.YEAR}/'
-                        f'config/stimulus_order_versions_{local_config.LANGUAGE}_'
-                        f'{local_config.COUNTRY_CODE}_'
-                        f'{local_config.LAB_NUMBER}.csv'
-        ):
-    df = pd.read_csv(
-        PARENT_FOLDER / f'data/stimuli_MultiplEYE_{local_config.LANGUAGE}_{local_config.COUNTRY_CODE}_'
-                        f'{local_config.CITY}_{local_config.LAB_NUMBER}_{local_config.YEAR}/'
-                        f'config/stimulus_order_versions_{local_config.LANGUAGE}_'
-                        f'{local_config.COUNTRY_CODE}_'
-                        f'{local_config.LAB_NUMBER}.csv', sep=',', encoding='utf8'
-        )
+# Read participant IDs from the new tracking system for session continuation
+tracking_csv_path = (PARENT_FOLDER / f'data/stimuli_MultiplEYE_{local_config.LANGUAGE}_{local_config.COUNTRY_CODE}_'
+                     f'{local_config.CITY}_{local_config.LAB_NUMBER}_{local_config.YEAR}/'
+                     f'config/participant_text_assignments.csv')
+
+if os.path.exists(tracking_csv_path):
+    df = pd.read_csv(tracking_csv_path, sep=',', encoding='utf8')
     PARTICIPANT_IDS = sorted(df.participant_id.dropna().astype(int).values.tolist())
 else:
     PARTICIPANT_IDS = []
@@ -277,9 +270,8 @@ def start_experiment_session():
                 arguments['participant_id'] = arguments['participant_id_continued']
             arguments['session_mode'] = SessionMode.CORE
             arguments['dataset_type'] = 'core_dataset'
-            arguments['stimulus_order_version'] = experiment_utils.determine_stimulus_order_version(
-                participant_id=arguments['participant_id']
-            )
+            # For continued sessions, we'll retrieve the question version from the tracking CSV later
+            arguments['stimulus_order_version'] = -1
 
         arguments.pop('participant_id_continued', None)
         arguments['date'] = str(date.today())
@@ -312,22 +304,29 @@ def start_experiment_session():
                         f' collect the data.'
                         )
 
-        # if the item version has not been manually set, we determine it
+        # Assign a random question version (1-10) for this participant
+        # This determines which question image layout they see
         stimulus_order_version = arguments['stimulus_order_version']
         if stimulus_order_version == -1:
-
-            # if the session has been restarted
-            if ((arguments['session_mode'].value in ['core', 'pilot'])
-                    and (arguments['participant_id'] in PARTICIPANT_IDS)):
-                if not arguments['continue_core_session']:
-                    raise ValueError("This ID has already been used. Please enable session restart if you like to "
-                                     "restart the Session for the same ID")
+            # Check if this is a continued session
+            if arguments.get('continue_core_session', False):
+                # Retrieve question version from tracking CSV for continued sessions
+                config_dir = constants.EXP_ROOT_PATH / f'data/stimuli_MultiplEYE_{arguments["language"]}_{arguments["country_code"]}_{arguments["city"]}_{arguments["lab_number"]}_{arguments["year"]}/config'
+                tracking_csv_path = config_dir / 'participant_text_assignments.csv'
+                if tracking_csv_path.exists():
+                    import pandas as pd
+                    tracking_df = pd.read_csv(tracking_csv_path, sep=',', encoding='utf8')
+                    participant_row = tracking_df[tracking_df['participant_id'] == arguments['participant_id']]
+                    if not participant_row.empty:
+                        stimulus_order_version = int(participant_row['question_version'].values[0])
+                    else:
+                        stimulus_order_version = experiment_utils.assign_random_question_version()
                 else:
-                    stimulus_order_version = experiment_utils.determine_stimulus_order_version(
-                        participant_id=arguments['participant_id']
-                    )
+                    stimulus_order_version = experiment_utils.assign_random_question_version()
             else:
-                stimulus_order_version = experiment_utils.determine_stimulus_order_version()
+                # For new sessions, randomly assign a question version
+                stimulus_order_version = experiment_utils.assign_random_question_version()
+
             arguments['stimulus_order_version'] = stimulus_order_version
 
         arguments['data_screens_path'] = constants.EXP_ROOT_PATH / constants.STIMULI_IMAGES_CSV
@@ -373,7 +372,7 @@ def start_experiment_session():
         print("\n" + "=" * 80)
         print("GENERATING RANDOMIZED STIMULI ORDER...")
         print("=" * 80)
-        generate_experiment_csv(
+        experiment_rows = generate_experiment_csv(
             str(human_stimuli_dir),
             str(machine_stimuli_dir),
             str(output_csv),
@@ -381,6 +380,17 @@ def start_experiment_session():
             machine_relative_path,
             verbose=True
         )
+
+        # Log which texts were assigned to this participant
+        # Log for all sessions except continued sessions (to avoid duplicates)
+        if not arguments.get('continue_core_session', False):
+            experiment_utils.log_participant_text_assignment(
+                participant_id=arguments['participant_id'],
+                session_mode=arguments['session_mode'],
+                experiment_rows=experiment_rows,
+                session_date=arguments['date'],
+                question_version=arguments['stimulus_order_version']
+            )
 
         # !!! THIS IMPORT CANNOT BE MOVED SOMEWHERE ELSE; OTHERWISE THE PROGRAM GETS REALLY SLOW !!!
         from experiment.run_experiment import run_experiment

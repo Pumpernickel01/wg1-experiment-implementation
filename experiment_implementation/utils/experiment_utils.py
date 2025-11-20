@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import random
 from enum import Enum
 from pathlib import Path
 
@@ -68,65 +69,113 @@ def read_image_configuration(config_path: str) -> dict:
     return image_config
 
 
-def determine_stimulus_order_version(participant_id: int = None) -> int:
+def assign_random_question_version() -> int:
     """
-    Determine the stimulus order version for the participant.
-    It is chosen randomly from all versions that have not been used previously.
-    If an ID is given, the function will return the stimulus order version for that ID
+    Randomly assign a question version (1-10) for this participant.
+    Each version has a different layout of question images.
+
+    Returns:
+        int: Random version number between 1 and 10
     """
-    randomization_df = pd.read_csv(
-        constants.STIMULUS_RANDOMIZATION_CSV,
-        sep=',',
-        encoding='utf8'
-    )
-
-    if participant_id:
-        stimulus_order = randomization_df[randomization_df.participant_id == participant_id]
-        if stimulus_order.empty:
-            print('Are you sure that the participant ID is correct? I cannot find a run with the participant.')
-            raise ValueError(f'The participant ID {participant_id} does not exist in the randomization file.'
-                             f'You cannot restart this session.')
-
-    else:
-        try:
-            stimulus_order = randomization_df[randomization_df.participant_id.isna()].sample(1)
-        except ValueError:
-            print('All stimulus orders have been used. Please contact the experimenter.')
-            raise ValueError('All stimulus orders have been used. Please contact the experimenter.')
-
-    order_version = stimulus_order['version_number'].values[0]
-
-    return order_version
+    return random.randint(1, 10)
 
 
-def mark_stimulus_order_version_used(order_version: int, participant_id: int, session_mode: SessionMode,
-                                     dataset_type: str, participant_result_folder: str) -> None:
+def log_participant_text_assignment(participant_id: int, session_mode: SessionMode,
+                                   experiment_rows: list, session_date: str,
+                                   question_version: int) -> None:
     """
-    Mark the stimulus order version as used by the participant.
-    """
-    randomization_df = pd.read_csv(
-        constants.STIMULUS_RANDOMIZATION_CSV,
-        sep=',',
-        encoding='utf8'
-    )
+    Log which texts (name, ID, source) were assigned to this participant.
+    This creates/updates a CSV file tracking which of the 8 possible texts each participant reads.
 
-    # we only mark the participant ID as used if it was NOT a test run or the minimal exp
-    if not session_mode.value == 'test' and not session_mode.value == 'minimal':
-        relative_exp_result_path = f'{constants.RESULT_FOLDER_PATH}/{dataset_type.lower()}/{participant_result_folder}'
-        result = determine_last_stimulus(relative_exp_result_path)
-        participant_ids = randomization_df.participant_id.dropna().astype(int).values.tolist()
-        if participant_id in participant_ids and result:
+    Args:
+        participant_id: The participant's ID
+        session_mode: The session mode (test, minimal, pilot, core)
+        experiment_rows: List of dictionaries containing experiment data
+        session_date: Date of the session
+        question_version: The question version (1-10) assigned to this participant
+    """
+    # Path to the tracking CSV
+    config_dir = constants.EXP_ROOT_PATH / f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/config'
+    tracking_csv_path = config_dir / 'participant_text_assignments.csv'
+
+    # Prepare the row data
+    row_data = {
+        'participant_id': participant_id,
+        'session_mode': session_mode.value,
+        'session_date': session_date,
+        'question_version': question_version,
+    }
+
+    # Add data for each trial
+    for i, exp_row in enumerate(experiment_rows, 1):
+        row_data[f'trial_{i}_text_name'] = exp_row['stimulus_name']
+        row_data[f'trial_{i}_text_id'] = exp_row['stimulus_id']
+        row_data[f'trial_{i}_source'] = exp_row['source_type']
+
+    # Check if file exists
+    file_exists = tracking_csv_path.exists()
+
+    # Check if we need to remove any existing entry for this participant+session_mode combination
+    if file_exists:
+        existing_df = pd.read_csv(tracking_csv_path, sep=',', encoding='utf8')
+        # Remove entry only if BOTH participant_id AND session_mode match
+        # This allows same ID to be used across different session types (test vs core/pilot)
+        mask = (existing_df['participant_id'] == participant_id) & (existing_df['session_mode'] == session_mode.value)
+        if mask.any():
+            existing_df = existing_df[~mask]
+            # Write back without the old entry
+            existing_df.to_csv(tracking_csv_path, sep=',', index=False, encoding='utf8')
+
+    # Append the new assignment
+    fieldnames = ['participant_id', 'session_mode', 'session_date', 'question_version',
+                  'trial_1_text_name', 'trial_1_text_id', 'trial_1_source',
+                  'trial_2_text_name', 'trial_2_text_id', 'trial_2_source',
+                  'trial_3_text_name', 'trial_3_text_id', 'trial_3_source',
+                  'trial_4_text_name', 'trial_4_text_id', 'trial_4_source']
+
+    import csv
+    with open(tracking_csv_path, 'a', encoding='utf-8', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        if not file_exists:
+            writer.writeheader()
+        writer.writerow(row_data)
+
+    print(f"\n✓ Logged text assignments for participant {participant_id} to {tracking_csv_path}")
+
+
+def check_participant_already_exists(participant_id: int, dataset_type: str,
+                                     participant_result_folder: str, session_mode: SessionMode) -> None:
+    """
+    Check if a participant already has data collected for this specific session mode.
+    Raises ValueError if participant already exists with completed data.
+    """
+    relative_exp_result_path = f'{constants.RESULT_FOLDER_PATH}/{dataset_type.lower()}/{participant_result_folder}'
+
+    # Check if the folder exists first
+    if not os.path.exists(relative_exp_result_path):
+        # No folder exists, participant hasn't run before
+        return
+
+    # Folder exists - check if there's any completed data
+    # We check for completed_stimuli.csv instead of requiring EDF file
+    completed_csv_path = f'{relative_exp_result_path}/logfiles/completed_stimuli.csv'
+    if not os.path.exists(completed_csv_path):
+        # Folder exists but no data was collected, safe to proceed
+        return
+
+    # Check if any trials were actually completed
+    try:
+        completed_df = pd.read_csv(completed_csv_path, sep=',', encoding='utf8')
+        # If there are any completed trials (completed=1), block reuse
+        if not completed_df.empty and (completed_df['completed'] == 1).any():
             raise ValueError(
-                f'You did already run an experiment with participant id {participant_id}. '
-                f'Please check the participant id or choose another one.',
+                f'You already ran an experiment with participant ID {participant_id}. '
+                f'Please check the participant ID or choose another one. '
+                f'If you need to continue an interrupted session, use the "Continue Session" option.'
             )
-
-        randomization_df.loc[
-            randomization_df.version_number == order_version,
-            'participant_id'
-        ] = participant_id
-
-        randomization_df.to_csv(constants.STIMULUS_RANDOMIZATION_CSV, sep=',', index=False, encoding='utf8')
+    except (pd.errors.EmptyDataError, KeyError):
+        # File exists but is empty or malformed, safe to proceed
+        return
 
 
 def determine_last_stimulus(relative_exp_result_path: str) -> tuple[pd.DataFrame, str, int | None, str | None] | None:

@@ -53,7 +53,6 @@ class Experiment:
             stimulus_order_version: int,
     ):
 
-        self.obligatory_break_made = None
         self.stimuli_screens = [
             stimulus_dict for stimulus_dict in stimuli_screens if stimulus_dict['stimulus_type'] == 'experiment'
         ]
@@ -316,12 +315,9 @@ class Experiment:
             flag = 'PRACTICE_'
             cond = 'practice_trial'
 
-        half_num_stimuli = len(stimuli_dicts) // 2
-
         recalibrate = False
 
         total_page_count = 0
-        obligatory_break_made = False
 
         # if a core session has been restarted we need to update the trial numbering
         start_trial = 0
@@ -342,12 +338,8 @@ class Experiment:
             stimulus_id = screens['stimulus_id']
             stimulus_name = screens['stimulus_name']
 
-            # the obligatory break is made after half of the stimuli (+-1),
-            # as close to the middle of the pages as possible
-            self.determine_break(
-                half_num_stimuli, obligatory_break_made, practice, stimulus_id, total_page_count,
-                trial_nr
-                )
+            # Optional break between trials
+            self.determine_break(practice, stimulus_id, trial_nr)
 
             self.skipped_fixation_triggers[str(trial_nr)] = 0
 
@@ -665,41 +657,9 @@ class Experiment:
                 sep=','
             )
 
-    def determine_break(self, half_num_stimuli, obligatory_break_made, practice, stimulus_id, total_page_count,
-                        trial_nr):
-        if (((total_page_count >= self.num_pages // 2 and trial_nr >= half_num_stimuli - 2)
-             or trial_nr == half_num_stimuli + 1)
-                and not self.obligatory_break_made and not practice):
-
-            self._eye_tracker.log('obligatory_break')
-            self._eye_tracker.status_msg('OBLIGATORY BREAK')
-            self.obligatory_break_made = True
-
-            self._display.fill(screen=self.instruction_screens['obligatory_break_screen']['screen'])
-            onset_timestamp = self._display.show()
-
-            key_pressed_break = ''
-            keypress_timestamp = -1
-            while key_pressed_break not in ['space']:
-                key_pressed_break, keypress_timestamp = self._keyboard.get_key(
-                    flush=True,
-                )
-
-            break_time_ms = keypress_timestamp - onset_timestamp
-
-            self.write_to_logfile(
-                timestamp=get_time(), trial_number=trial_nr, stimulus_identifier=stimulus_id,
-                page_number=pd.NA, screen_onset_timestamp=onset_timestamp,
-                keypress_timestamp=keypress_timestamp, key_pressed=key_pressed_break,
-                question=False, answer_correct=pd.NA,
-                message=f"obligatory break duration: {break_time_ms}",
-            )
-
-            self._eye_tracker.log('obligatory_break_end')
-            self._eye_tracker.log(f'obligatory_break_duration: {break_time_ms}')
-
-        # there won't be a break within the practice stimuli or before the first trial
-        elif not practice and not trial_nr == 1:
+    def determine_break(self, practice, stimulus_id, trial_nr):
+        # Optional break between trials (not during practice or before first trial)
+        if not practice and not trial_nr == 1:
             break_start = get_time()
             self._eye_tracker.log('optional_break')
             self._eye_tracker.status_msg('OPTIONAL BREAK')

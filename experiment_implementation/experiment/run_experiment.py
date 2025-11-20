@@ -37,9 +37,9 @@ def run_experiment(
     participant_result_folder = (f'{participant_id_str}_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_'
                                  f'{constants.LAB_NUMBER}_ET{session_id}').upper()
 
-    if not continue_core_session:
-        experiment_utils.mark_stimulus_order_version_used(stimulus_order_version, participant_id, session_mode,
-                                                          dataset_type, participant_result_folder)
+    # Check if participant already exists (only for non-continued sessions)
+    if not continue_core_session and session_mode.value not in ['test', 'minimal']:
+        experiment_utils.check_participant_already_exists(participant_id, dataset_type, participant_result_folder, session_mode)
 
     last_completed_stimulus_id = None
 
