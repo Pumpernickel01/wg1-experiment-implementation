@@ -365,9 +365,11 @@ def start_experiment_session():
         data_dir = constants.EXP_ROOT_PATH / f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}'
         human_stimuli_dir = data_dir / f'stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/HUMAN_stimuli'
         machine_stimuli_dir = data_dir / f'stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/MACHINE_stimuli'
+        practice_stimuli_dir = data_dir / f'stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/PRACTICE_stimuli'
         output_csv = data_dir / f'multipleye_stimuli_experiment_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}_with_img_paths.csv'
         human_relative_path = f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/HUMAN_stimuli'
         machine_relative_path = f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/MACHINE_stimuli'
+        practice_relative_path = f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/stimuli_images_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}/PRACTICE_stimuli'
 
         print("\n" + "=" * 80)
         print("GENERATING RANDOMIZED STIMULI ORDER...")
@@ -378,6 +380,8 @@ def start_experiment_session():
             str(output_csv),
             human_relative_path,
             machine_relative_path,
+            practice_stimuli_dir=str(practice_stimuli_dir),
+            practice_stimuli_relative_path=practice_relative_path,
             verbose=True
         )
 

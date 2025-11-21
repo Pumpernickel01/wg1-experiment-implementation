@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python copy_images_to_experiment_folders.py:*)"
+      "Bash(python copy_images_to_experiment_folders.py:*)",
+      "Bash(dir \"C:\\Users\\pauli\\InoSportas\\MultiplEYE\\SignEYE\\experiment_implementation\\data\\stimuli_MultiplEYE_LT_LT_Kaunas_1_2025\\stimuli_images_lt_lt_1\\PRACTICE_stimuli\")",
+      "Bash(dir \"C:\\Users\\pauli\\InoSportas\\MultiplEYE\\SignEYE\\experiment_implementation\\data\\stimuli_MultiplEYE_LT_LT_Kaunas_1_2025\\stimuli_images_lt_lt_1\\PRACTICE_stimuli\\text\")",
+      "Bash(dir \"C:\\Users\\pauli\\InoSportas\\MultiplEYE\\SignEYE\\experiment_implementation\\data\\stimuli_MultiplEYE_LT_LT_Kaunas_1_2025\\stimuli_images_lt_lt_1\\PRACTICE_stimuli\\questions\")",
+      "Bash(dir /s /b \"C:\\Users\\pauli\\InoSportas\\MultiplEYE\\SignEYE\\experiment_implementation\\data\\stimuli_MultiplEYE_LT_LT_Kaunas_1_2025\")",
+      "Bash(findstr:*)",
+      "Bash(dir:*)",
+      "Bash(python add_practice_questions.py:*)"
     ],
     "deny": [],
     "ask": []

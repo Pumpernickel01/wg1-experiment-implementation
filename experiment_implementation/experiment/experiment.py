@@ -322,9 +322,9 @@ class Experiment:
         # if a core session has been restarted we need to update the trial numbering
         start_trial = 0
         if self.session_mode.value == 'core':
-            # note that this is specific for the multipleye experiment, 2 practice and 10 normal trials
+            # note that this is specific for the multipleye experiment, 1 practice and 10 normal trials
             if practice:
-                start_trial = 2 - len(stimuli_dicts)
+                start_trial = 1 - len(stimuli_dicts)
             else:
                 start_trial = 10 - len(stimuli_dicts)
 

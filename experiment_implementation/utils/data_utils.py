@@ -167,7 +167,12 @@ def get_stimuli_screens(
         # Randomly shuffle the questions that exist for this stimulus
         # This replaces the pre-defined question order system since each stimulus
         # has different questions available
-        question_sub_df_shuffled = question_sub_df.sample(frac=1, random_state=None).reset_index(drop=True)
+        # EXCEPTION: For practice stimuli, keep the questions in order (sorted by question identifier)
+        if stimulus_type == 'practice':
+            # Sort practice questions by condition_no and question_no to ensure consistent order
+            question_sub_df_shuffled = question_sub_df.sort_values(['condition_no', 'question_no']).reset_index(drop=True)
+        else:
+            question_sub_df_shuffled = question_sub_df.sample(frac=1, random_state=None).reset_index(drop=True)
 
         # Create a question order identifier for logging
         question_identifiers = []

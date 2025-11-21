@@ -106,8 +106,11 @@ def log_participant_text_assignment(participant_id: int, session_mode: SessionMo
         'question_version': question_version,
     }
 
-    # Add data for each trial
-    for i, exp_row in enumerate(experiment_rows, 1):
+    # Filter out practice trials - they're just introduction and shouldn't be tracked
+    experiment_only_rows = [row for row in experiment_rows if row.get('stimulus_type') != 'practice']
+
+    # Add data for each trial (only actual experiment trials, not practice)
+    for i, exp_row in enumerate(experiment_only_rows, 1):
         row_data[f'trial_{i}_text_name'] = exp_row['stimulus_name']
         row_data[f'trial_{i}_text_id'] = exp_row['stimulus_id']
         row_data[f'trial_{i}_source'] = exp_row['source_type']
