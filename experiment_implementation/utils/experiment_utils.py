@@ -85,7 +85,7 @@ def log_participant_text_assignment(participant_id: int, session_mode: SessionMo
                                    question_version: int) -> None:
     """
     Log which texts (name, ID, source) were assigned to this participant.
-    This creates/updates a CSV file tracking which of the 8 possible texts each participant reads.
+    This creates/updates an Excel file tracking which of the 8 possible texts each participant reads.
 
     Args:
         participant_id: The participant's ID
@@ -94,9 +94,11 @@ def log_participant_text_assignment(participant_id: int, session_mode: SessionMo
         session_date: Date of the session
         question_version: The question version (1-10) assigned to this participant
     """
-    # Path to the tracking CSV
-    config_dir = constants.EXP_ROOT_PATH / f'data/stimuli_MultiplEYE_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.CITY}_{constants.LAB_NUMBER}_{constants.YEAR}/config'
-    tracking_csv_path = config_dir / 'participant_text_assignments.csv'
+    # Path to the tracking Excel file - saved in eye_tracking_data directory
+    eye_tracking_dir = constants.EXP_ROOT_PATH / f'data/eye_tracking_data_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}'
+    # Create directory if it doesn't exist
+    eye_tracking_dir.mkdir(parents=True, exist_ok=True)
+    tracking_excel_path = eye_tracking_dir / 'participant_text_assignments.xlsx'
 
     # Prepare the row data
     row_data = {
@@ -116,18 +118,18 @@ def log_participant_text_assignment(participant_id: int, session_mode: SessionMo
         row_data[f'trial_{i}_source'] = exp_row['source_type']
 
     # Check if file exists
-    file_exists = tracking_csv_path.exists()
+    file_exists = tracking_excel_path.exists()
 
     # Check if we need to remove any existing entry for this participant+session_mode combination
     if file_exists:
-        existing_df = pd.read_csv(tracking_csv_path, sep=',', encoding='utf8')
+        existing_df = pd.read_excel(tracking_excel_path, engine='openpyxl')
         # Remove entry only if BOTH participant_id AND session_mode match
         # This allows same ID to be used across different session types (test vs core/pilot)
         mask = (existing_df['participant_id'] == participant_id) & (existing_df['session_mode'] == session_mode.value)
         if mask.any():
             existing_df = existing_df[~mask]
             # Write back without the old entry
-            existing_df.to_csv(tracking_csv_path, sep=',', index=False, encoding='utf8')
+            existing_df.to_excel(tracking_excel_path, index=False, engine='openpyxl')
 
     # Append the new assignment
     fieldnames = ['participant_id', 'session_mode', 'session_date', 'question_version',
@@ -136,14 +138,20 @@ def log_participant_text_assignment(participant_id: int, session_mode: SessionMo
                   'trial_3_text_name', 'trial_3_text_id', 'trial_3_source',
                   'trial_4_text_name', 'trial_4_text_id', 'trial_4_source']
 
-    import csv
-    with open(tracking_csv_path, 'a', encoding='utf-8', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        if not file_exists:
-            writer.writeheader()
-        writer.writerow(row_data)
+    # Read existing data or create new dataframe
+    if file_exists:
+        df = pd.read_excel(tracking_excel_path, engine='openpyxl')
+        # Append new row
+        new_row_df = pd.DataFrame([row_data])
+        df = pd.concat([df, new_row_df], ignore_index=True)
+    else:
+        # Create new dataframe with proper column order
+        df = pd.DataFrame([row_data], columns=fieldnames)
 
-    print(f"\n✓ Logged text assignments for participant {participant_id} to {tracking_csv_path}")
+    # Write to Excel
+    df.to_excel(tracking_excel_path, index=False, engine='openpyxl')
+
+    print(f"\n✓ Logged text assignments for participant {participant_id} to {tracking_excel_path}")
 
 
 def check_participant_already_exists(participant_id: int, dataset_type: str,

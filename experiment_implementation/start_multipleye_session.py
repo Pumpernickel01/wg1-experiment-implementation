@@ -19,12 +19,11 @@ LANG_DIR = PARENT_FOLDER / 'ui_data/interface_language/'
 IMAGE_DIR = PARENT_FOLDER / 'ui_data/interface_icons/'
 
 # Read participant IDs from the new tracking system for session continuation
-tracking_csv_path = (PARENT_FOLDER / f'data/stimuli_MultiplEYE_{local_config.LANGUAGE}_{local_config.COUNTRY_CODE}_'
-                     f'{local_config.CITY}_{local_config.LAB_NUMBER}_{local_config.YEAR}/'
-                     f'config/participant_text_assignments.csv')
+tracking_excel_path = (PARENT_FOLDER / f'data/eye_tracking_data_{local_config.LANGUAGE}_{local_config.COUNTRY_CODE}_'
+                       f'{local_config.LAB_NUMBER}/participant_text_assignments.xlsx')
 
-if os.path.exists(tracking_csv_path):
-    df = pd.read_csv(tracking_csv_path, sep=',', encoding='utf8')
+if os.path.exists(tracking_excel_path):
+    df = pd.read_excel(tracking_excel_path, engine='openpyxl')
     PARTICIPANT_IDS = sorted(df.participant_id.dropna().astype(int).values.tolist())
 else:
     PARTICIPANT_IDS = []
@@ -310,12 +309,12 @@ def start_experiment_session():
         if stimulus_order_version == -1:
             # Check if this is a continued session
             if arguments.get('continue_core_session', False):
-                # Retrieve question version from tracking CSV for continued sessions
-                config_dir = constants.EXP_ROOT_PATH / f'data/stimuli_MultiplEYE_{arguments["language"]}_{arguments["country_code"]}_{arguments["city"]}_{arguments["lab_number"]}_{arguments["year"]}/config'
-                tracking_csv_path = config_dir / 'participant_text_assignments.csv'
-                if tracking_csv_path.exists():
+                # Retrieve question version from tracking Excel for continued sessions
+                eye_tracking_dir = constants.EXP_ROOT_PATH / f'data/eye_tracking_data_{arguments["language"]}_{arguments["country_code"]}_{arguments["lab_number"]}'
+                tracking_excel_path = eye_tracking_dir / 'participant_text_assignments.xlsx'
+                if tracking_excel_path.exists():
                     import pandas as pd
-                    tracking_df = pd.read_csv(tracking_csv_path, sep=',', encoding='utf8')
+                    tracking_df = pd.read_excel(tracking_excel_path, engine='openpyxl')
                     participant_row = tracking_df[tracking_df['participant_id'] == arguments['participant_id']]
                     if not participant_row.empty:
                         stimulus_order_version = int(participant_row['question_version'].values[0])

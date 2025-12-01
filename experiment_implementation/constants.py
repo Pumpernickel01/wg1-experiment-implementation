@@ -118,8 +118,8 @@ OPTION_5 = IMAGE_CONFIG['option_5']
 
 PQ_DATA_FOLDER_PATH = EXP_ROOT_PATH / 'data' / f'participant_questionnaire_{LANGUAGE.lower()}_{COUNTRY_CODE.lower()}_{LAB_NUMBER}'
 
-PQ_PARTICIPANT_INSTRUCTIONS_XLSX = PQ_DATA_FOLDER_PATH / f'multipleye_questionnaire_instructions_{LANGUAGE.lower()}.xlsx'
-PQ_QUESTIONS_XLSX = PQ_DATA_FOLDER_PATH / f'multipleye_questionnaire_questions_{LANGUAGE.lower()}.xlsx'
+PQ_PARTICIPANT_INSTRUCTIONS_XLSX = PQ_DATA_FOLDER_PATH / f'EyeSign_questionnaire_instructions_{LANGUAGE.lower()}.xlsx'
+PQ_QUESTIONS_XLSX = PQ_DATA_FOLDER_PATH / f'EyeSign_questionnaire_questions_{LANGUAGE.lower()}.xlsx'
 PQ_LANGUAGES_XLSX = PQ_DATA_FOLDER_PATH / f'language_iso639_1_{LANGUAGE.lower()}.xlsx'
 
 PQ_program_icon = EXP_ROOT_PATH / 'ui_data/interface_icons/program_icon.png'

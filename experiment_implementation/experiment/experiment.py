@@ -26,7 +26,7 @@ from devices.screen import MultiplEyeScreen
 
 from start_multipleye_session import SessionMode
 
-from experiment.participant_questionnaire import MultiplEYEParticipantQuestionnaire
+from experiment.eyesign_participant_questionnaire import EyeSignParticipantQuestionnaire
 
 
 class Experiment:
@@ -143,7 +143,7 @@ class Experiment:
             constants.FIXATION_TRIGGER_RADIUS * 2
             )
 
-        self.participant_questionnaire = MultiplEYEParticipantQuestionnaire(self.participant_id, self.abs_exp_path)
+        self.participant_questionnaire = EyeSignParticipantQuestionnaire(self.participant_id, self.abs_exp_path)
 
     def _set_initial_tracker_vars(self):
         # turn off automatic calibration, should be manual!

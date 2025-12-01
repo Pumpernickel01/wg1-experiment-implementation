@@ -8,7 +8,12 @@
       "Bash(dir /s /b \"C:\\Users\\pauli\\InoSportas\\MultiplEYE\\SignEYE\\experiment_implementation\\data\\stimuli_MultiplEYE_LT_LT_Kaunas_1_2025\")",
       "Bash(findstr:*)",
       "Bash(dir:*)",
-      "Bash(python add_practice_questions.py:*)"
+      "Bash(python add_practice_questions.py:*)",
+      "Bash(python update_excel_questionnaire.py:*)",
+      "Bash(python read_excel_temp.py:*)",
+      "Bash(copy /Y:*)",
+      "Bash(python copy_file.py:*)",
+      "Bash(echo:*)"
     ],
     "deny": [],
     "ask": []
