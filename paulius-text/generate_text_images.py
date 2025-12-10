@@ -17,15 +17,15 @@ import os
 # ============================================================================
 
 # Text content - use \n for new lines/paragraph breaks
-TEXT_CONTENT = """Visuotinė žmogaus teisių deklaracija - Preambulė\nKadangi visų žmonių giminės narių prigimtinio orumo ir lygių bei neatimamų teisių pripažinimas yra laisvės, teisingumo ir taikos pasaulyje pagrindas;"""
+TEXT_CONTENT = """Karvės pienas - Įžanga\nKai kuriose šalyse, pvz., Jungtinėse Amerikos Valstijose, gerti karvės pieną yra įprastas reiškinys.\nĮsivaizduokite, kad trys mokiniai Ana, Kristoferis ir Semas susitinka vienoje kavinukėje Jungtinėse Amerikos Valstijose. Jos savininkas neseniai iškabino lentelę su užrašu „Nuo balandžio 5 d. pas mus nebegalėsite užsisakyti karvės pieno. Vietoje jo galėsime pasiūlyti pieno pakaitalą, pagamintą iš sojos.“\nAna, Kristoferis ir Semas susidomi, kodėl kavinėje nebebus galima užsisakyti karvės pieno, todėl Ana savo išmaniojo telefono interneto naršyklės paieškos laukelyje įrašo „karvės pienas“. Draugai perskaito pirmąjį rastą šaltinį ir pradeda jį aptarinėti."""
 
 # Output settings
 OUTPUT_FILENAME = "Arg_PISACowsMilk_id4_page_1_lt .png"
 OUTPUT_DIR = "generated_images/text_stimuli/HUMAN/CowsMilk"
 
 # Font settings
-FONT_SIZE = 26  # Font size in pixels
-LINE_SPACING = 3.5  # Multiplier for line height (1.0 = single space, 1.5 = 1.5x, etc.)
+FONT_SIZE = 24  # Font size in pixels
+LINE_SPACING = 3.6  # Multiplier for line height (1.0 = single space, 1.5 = 1.5x, etc.)
 FONT_PATH = "fonts/JetBrainsMono-Regular.ttf"
 
 # Image dimensions
@@ -37,14 +37,23 @@ BACKGROUND_COLOR = (231, 230, 230)  # Light gray
 TEXT_COLOR = (0, 0, 0)  # Black
 
 # Text positioning offsets (in pixels)
-HORIZONTAL_OFFSET = 15  # Positive = move right, Negative = move left
+HORIZONTAL_OFFSET = 10  # Positive = move right, Negative = move left
 VERTICAL_OFFSET = 0  # Positive = move down, Negative = move up
 
 # Margins (in pixels)
-MARGIN_LEFT = 84 + 5
-MARGIN_RIGHT = 77 + 5
+MARGIN_LEFT = 110
+MARGIN_RIGHT = 120
 MARGIN_TOP = 93
-MARGIN_BOTTOM = 122
+MARGIN_BOTTOM = 10
+
+# Fixation dot settings (black dot with white middle in bottom right)
+ENABLE_FIXATION_DOT = True  # Set to False to disable the dot
+DOT_OUTER_RADIUS = 9  # Radius of black outer circle (in pixels)
+DOT_INNER_RADIUS = 3  # Radius of white inner circle (in pixels)
+DOT_X_OFFSET = 100  # Distance from right edge (in pixels)
+DOT_Y_OFFSET = 80  # Distance from bottom edge (in pixels)
+DOT_OUTER_COLOR = (0, 0, 0)  # Black
+DOT_INNER_COLOR = (255, 255, 255)  # White
 
 # ============================================================================
 # SCRIPT LOGIC - Do not modify below unless you know what you're doing
@@ -106,6 +115,13 @@ def generate_text_image(
     margin_right=MARGIN_RIGHT,
     margin_top=MARGIN_TOP,
     margin_bottom=MARGIN_BOTTOM,
+    enable_fixation_dot=ENABLE_FIXATION_DOT,
+    dot_outer_radius=DOT_OUTER_RADIUS,
+    dot_inner_radius=DOT_INNER_RADIUS,
+    dot_x_offset=DOT_X_OFFSET,
+    dot_y_offset=DOT_Y_OFFSET,
+    dot_outer_color=DOT_OUTER_COLOR,
+    dot_inner_color=DOT_INNER_COLOR,
 ):
     """
     Generate a text image with the specified parameters.
@@ -176,6 +192,30 @@ def generate_text_image(
 
         draw.text((start_x, y), line, font=font, fill=text_color)
         y += line_height
+
+    # Draw fixation dot (black dot with white middle in bottom right corner)
+    if enable_fixation_dot:
+        # Calculate dot position (bottom right corner)
+        dot_center_x = image_width - dot_x_offset
+        dot_center_y = image_height - dot_y_offset
+
+        # Draw outer black circle
+        outer_bbox = [
+            dot_center_x - dot_outer_radius,
+            dot_center_y - dot_outer_radius,
+            dot_center_x + dot_outer_radius,
+            dot_center_y + dot_outer_radius,
+        ]
+        draw.ellipse(outer_bbox, fill=dot_outer_color)
+
+        # Draw inner white circle
+        inner_bbox = [
+            dot_center_x - dot_inner_radius,
+            dot_center_y - dot_inner_radius,
+            dot_center_x + dot_inner_radius,
+            dot_center_y + dot_inner_radius,
+        ]
+        draw.ellipse(inner_bbox, fill=dot_inner_color)
 
     # Save image
     image.save(output_path, "PNG")

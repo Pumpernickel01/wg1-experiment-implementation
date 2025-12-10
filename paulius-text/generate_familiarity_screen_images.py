@@ -65,6 +65,15 @@ OPTION_SPACING = 80               # Vertical spacing between options
 OPTION_BULLET = "- "              # Prefix for each option (e.g., "- ", "• ", "1. ")
 OPTION_NUMBERING = False          # If True, number options (1., 2., 3., etc.)
 
+# Fixation dot settings (black dot with white middle in bottom right)
+ENABLE_FIXATION_DOT = True        # Set to False to disable the dot
+DOT_OUTER_RADIUS = 20             # Radius of black outer circle (in pixels)
+DOT_INNER_RADIUS = 8              # Radius of white inner circle (in pixels)
+DOT_X_OFFSET = 60                 # Distance from right edge (in pixels)
+DOT_Y_OFFSET = 60                 # Distance from bottom edge (in pixels)
+DOT_OUTER_COLOR = (0, 0, 0)       # Black
+DOT_INNER_COLOR = (255, 255, 255) # White
+
 # ============================================================================
 # SCRIPT LOGIC - Do not modify below unless you know what you're doing
 # ============================================================================
@@ -126,7 +135,14 @@ def generate_familiarity_image(
     option_vertical_start=OPTION_VERTICAL_START,
     option_spacing=OPTION_SPACING,
     option_bullet=OPTION_BULLET,
-    option_numbering=OPTION_NUMBERING
+    option_numbering=OPTION_NUMBERING,
+    enable_fixation_dot=ENABLE_FIXATION_DOT,
+    dot_outer_radius=DOT_OUTER_RADIUS,
+    dot_inner_radius=DOT_INNER_RADIUS,
+    dot_x_offset=DOT_X_OFFSET,
+    dot_y_offset=DOT_Y_OFFSET,
+    dot_outer_color=DOT_OUTER_COLOR,
+    dot_inner_color=DOT_INNER_COLOR
 ):
     """
     Generate a familiarity rating screen image with the specified parameters.
@@ -226,6 +242,30 @@ def generate_familiarity_image(
 
         # Add spacing after each option
         option_y += option_spacing - o_line_height
+
+    # Draw fixation dot (black dot with white middle in bottom right corner)
+    if enable_fixation_dot:
+        # Calculate dot position (bottom right corner)
+        dot_center_x = image_width - dot_x_offset
+        dot_center_y = image_height - dot_y_offset
+
+        # Draw outer black circle
+        outer_bbox = [
+            dot_center_x - dot_outer_radius,
+            dot_center_y - dot_outer_radius,
+            dot_center_x + dot_outer_radius,
+            dot_center_y + dot_outer_radius
+        ]
+        draw.ellipse(outer_bbox, fill=dot_outer_color)
+
+        # Draw inner white circle
+        inner_bbox = [
+            dot_center_x - dot_inner_radius,
+            dot_center_y - dot_inner_radius,
+            dot_center_x + dot_inner_radius,
+            dot_center_y + dot_inner_radius
+        ]
+        draw.ellipse(inner_bbox, fill=dot_inner_color)
 
     # Save image
     image.save(output_path, 'PNG')
