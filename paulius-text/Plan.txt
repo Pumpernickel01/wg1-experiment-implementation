@@ -1,0 +1,16 @@
+SignEYE project fix plan: 
+
+The whole fixes will be concerning with the generated png images that are shown. 
+
+Starting from the beginning, what it should show: 
+welcome_screen_lt.png -> informed_consent_screen.png -> instruction_screen_(1,2,3).png (These screen will be need to change a bit, make the text a bit bigger and move the text a little more to the center) -> camera_setup_screen.png -> practice_text_starting_screen.png -> text from PRACTICE_stimuli folder (northwind) -> then it shows 3 familiarity_rating_screens_(1,2,3) (now it should show 6 familiarity_rating screens and these should be the questions): 
+    - Ar esate skaitę šį tekstą arba klausęsi jo anksčiau? (taip; ne; neprisimenu) 
+    - Įvertinkite, kaip gerai jau žinojote šio teksto turinį. Apytiksliai kaip gerai? (1 – 0%; 2 – 25%; 3 – 50%; 4 – 75%; 5 – 100%) 
+    - Tekstas yra suprantamas ir aiškus. (visiškai sutinku; sutinku; nei sutinku, nei nesutinku; nesutinku; visiškai nesutinku)     
+    - Tekstas yra sklandus ir skamba natūraliai. (visiškai sutinku; sutinku; nei sutinku, nei nesutinku; nesutinku; visiškai nesutinku)    
+    - Šio teksto skaitymas ir supratimas pareikalavo daug pastangų. (visiškai sutinku; sutinku; nei sutinku, nei nesutinku; nesutinku; visiškai nesutinku)   
+    - Skaitydamas tekstą jaučiausi susierzinęs ar įsitempęs. (visiškai sutinku; sutinku; nei sutinku, nei nesutinku; nesutinku; visiškai nesutinku)  
+
+-> then it should show 3 different  questions not 2 (currently there is only 07111 and 07131, I will add more) -> then after answering the questions it should show transition_screen.png -> then validation_screen.png -> then starts the text that are randomly selected and after each text it should give the same 6 familiarity_rating_screens and 3 random questions for the participant to answer -> after the questions it should give optional_break_screen.png -> and after that validation_screen.png -> after the validation it should repeat again show one the randomly selected text, after the text the familiarity questions screen, then 3 random questions, optional break screen and validation screen. And in the end final_screen.png 
+
+This should repeat  4 times so there should be 4 text and between each text there should be 3 random question with 6 familiarity rating questions. Also there are some text png images that are wrong so we will need to regenerate them I will specify a bit later. A lot of this is already being done but something are in need in fixing. Can you please create a plan of fixing/updating these issues. 
