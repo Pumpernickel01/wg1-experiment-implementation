@@ -22,52 +22,49 @@ import re
 # ============================================================================
 
 # Text content - use \n for new lines/paragraph breaks, **text** for bold
-TEXT_CONTENT = """Welcome to the experiment.
-
-Please read the following instructions carefully.
-
-**Press SPACE to continue.**"""
+TEXT_CONTENT = """Po kiekvieno teksto jums bus pateikti keli teksto suvokimo klausimai. Kiekvienas klausimas bus pateiktas atskirame lape kartu su keturiais atsakymų variantais. **Teisingas atsakymas yra tik vienas.** Pasirinkite teisingą atsakymo variantą naudodami klaviatūros rodyklių klavišus. Atsakymas, kurį pasirinksite, paryškės. Kai pasirinksite jus tenkinantį atsakymą, paspauskite tarpo klavišą, kad patvirtintumėte pasirinkimą."""
 
 # Output settings
-OUTPUT_FILENAME = "instruction_screen_test.png"
+OUTPUT_FILENAME = "instruction_screen_3.png"
 OUTPUT_DIR = "generated_images/instruction_screens"
 
 # Font settings
-FONT_SIZE = 40                    # Font size in pixels (40-42px recommended)
-LINE_SPACING = 1.5                # Multiplier for line height
+FONT_SIZE = 24  # Font size in pixels (40-42px recommended)
+LINE_SPACING = 3.8  # Multiplier for line height
 FONT_REGULAR_PATH = "fonts/JetBrainsMono-Regular.ttf"
 FONT_BOLD_PATH = "fonts/JetBrainsMono-Bold.ttf"
 
 # Image dimensions
-IMAGE_WIDTH = 1366                # Output image width in pixels
-IMAGE_HEIGHT = 1042               # Output image height in pixels
+IMAGE_WIDTH = 1366  # Output image width in pixels
+IMAGE_HEIGHT = 1042  # Output image height in pixels
 
 # Colors (RGB tuples)
 BACKGROUND_COLOR = (231, 230, 230)  # Light gray
-TEXT_COLOR = (0, 0, 0)              # Black
+TEXT_COLOR = (0, 0, 0)  # Black
 
 # Text positioning offsets (in pixels)
-HORIZONTAL_OFFSET = 0             # Positive = move right, Negative = move left
-VERTICAL_OFFSET = 0               # Positive = move down, Negative = move up
+HORIZONTAL_OFFSET = 0  # Positive = move right, Negative = move left
+VERTICAL_OFFSET = 0  # Positive = move down, Negative = move up
 
 # Margins (in pixels)
-MARGIN_LEFT = 84
-MARGIN_RIGHT = 77
+MARGIN_LEFT = 85
+MARGIN_RIGHT = 85
 MARGIN_TOP = 93
-MARGIN_BOTTOM = 122
+MARGIN_BOTTOM = 10
 
 # Fixation dot settings (black dot with white middle in bottom right)
-ENABLE_FIXATION_DOT = True        # Set to False to disable the dot
-DOT_OUTER_RADIUS = 20             # Radius of black outer circle (in pixels)
-DOT_INNER_RADIUS = 8              # Radius of white inner circle (in pixels)
-DOT_X_OFFSET = 60                 # Distance from right edge (in pixels)
-DOT_Y_OFFSET = 60                 # Distance from bottom edge (in pixels)
-DOT_OUTER_COLOR = (0, 0, 0)       # Black
-DOT_INNER_COLOR = (255, 255, 255) # White
+ENABLE_FIXATION_DOT = True  # Set to False to disable the dot
+DOT_OUTER_RADIUS = 9  # Radius of black outer circle (in pixels)
+DOT_INNER_RADIUS = 3  # Radius of white inner circle (in pixels)
+DOT_X_OFFSET = 100  # Distance from right edge (in pixels)
+DOT_Y_OFFSET = 80  # Distance from bottom edge (in pixels)
+DOT_OUTER_COLOR = (0, 0, 0)  # Black
+DOT_INNER_COLOR = (255, 255, 255)  # White
 
 # ============================================================================
 # SCRIPT LOGIC - Do not modify below unless you know what you're doing
 # ============================================================================
+
 
 def parse_text_with_formatting(text):
     """
@@ -75,7 +72,7 @@ def parse_text_with_formatting(text):
     Returns a list of (text, is_bold) tuples for each segment.
     """
     # Pattern to match **bold** text
-    pattern = r'\*\*(.+?)\*\*'
+    pattern = r"\*\*(.+?)\*\*"
 
     segments = []
     last_end = 0
@@ -83,7 +80,7 @@ def parse_text_with_formatting(text):
     for match in re.finditer(pattern, text):
         # Add text before the bold section
         if match.start() > last_end:
-            segments.append((text[last_end:match.start()], False))
+            segments.append((text[last_end : match.start()], False))
         # Add the bold text
         segments.append((match.group(1), True))
         last_end = match.end()
@@ -104,12 +101,12 @@ def wrap_text_with_formatting(text, font_regular, font_bold, max_width):
     lines = []
 
     # First split by explicit newlines
-    paragraphs = text.split('\n')
+    paragraphs = text.split("\n")
 
     for paragraph in paragraphs:
         if not paragraph.strip():
             # Empty line (blank line between paragraphs)
-            lines.append([('', False)])
+            lines.append([("", False)])
             continue
 
         # Parse formatting in this paragraph
@@ -123,22 +120,22 @@ def wrap_text_with_formatting(text, font_regular, font_bold, max_width):
             words = segment_text.split()
 
             for word in words:
-                word_bbox = font.getbbox(word + ' ')
+                word_bbox = font.getbbox(word + " ")
                 word_width = word_bbox[2] - word_bbox[0]
 
                 if current_width + word_width <= max_width:
                     if current_line and current_line[-1][1] == is_bold:
                         # Same formatting, append to last segment
-                        current_line[-1] = (current_line[-1][0] + word + ' ', is_bold)
+                        current_line[-1] = (current_line[-1][0] + word + " ", is_bold)
                     else:
-                        current_line.append((word + ' ', is_bold))
+                        current_line.append((word + " ", is_bold))
                     current_width += word_width
                 else:
                     # Start new line
                     if current_line:
                         lines.append(current_line)
-                    current_line = [(word + ' ', is_bold)]
-                    word_bbox = font.getbbox(word + ' ')
+                    current_line = [(word + " ", is_bold)]
+                    word_bbox = font.getbbox(word + " ")
                     current_width = word_bbox[2] - word_bbox[0]
 
         if current_line:
@@ -170,7 +167,7 @@ def generate_instruction_image(
     dot_x_offset=DOT_X_OFFSET,
     dot_y_offset=DOT_Y_OFFSET,
     dot_outer_color=DOT_OUTER_COLOR,
-    dot_inner_color=DOT_INNER_COLOR
+    dot_inner_color=DOT_INNER_COLOR,
 ):
     """
     Generate an instruction screen image with the specified parameters.
@@ -210,17 +207,21 @@ def generate_instruction_image(
     try:
         font_regular = ImageFont.truetype(font_regular_path, font_size)
     except OSError:
-        print(f"Warning: Could not load regular font '{font_regular_path}'. Using default.")
+        print(
+            f"Warning: Could not load regular font '{font_regular_path}'. Using default."
+        )
         font_regular = ImageFont.load_default()
 
     try:
         font_bold = ImageFont.truetype(font_bold_path, font_size)
     except OSError:
-        print(f"Warning: Could not load bold font '{font_bold_path}'. Using regular font for bold.")
+        print(
+            f"Warning: Could not load bold font '{font_bold_path}'. Using regular font for bold."
+        )
         font_bold = font_regular
 
     # Create image
-    image = Image.new('RGB', (image_width, image_height), bg_color)
+    image = Image.new("RGB", (image_width, image_height), bg_color)
     draw = ImageDraw.Draw(image)
 
     # Calculate text area
@@ -265,7 +266,7 @@ def generate_instruction_image(
             dot_center_x - dot_outer_radius,
             dot_center_y - dot_outer_radius,
             dot_center_x + dot_outer_radius,
-            dot_center_y + dot_outer_radius
+            dot_center_y + dot_outer_radius,
         ]
         draw.ellipse(outer_bbox, fill=dot_outer_color)
 
@@ -274,12 +275,12 @@ def generate_instruction_image(
             dot_center_x - dot_inner_radius,
             dot_center_y - dot_inner_radius,
             dot_center_x + dot_inner_radius,
-            dot_center_y + dot_inner_radius
+            dot_center_y + dot_inner_radius,
         ]
         draw.ellipse(inner_bbox, fill=dot_inner_color)
 
     # Save image
-    image.save(output_path, 'PNG')
+    image.save(output_path, "PNG")
     print(f"Image saved to: {output_path}")
 
     return output_path
@@ -296,14 +297,12 @@ INSTRUCTION_SCREENS = {
 Kiekvieną tekstą skaitykite natūraliai, taip, kaip paprastai skaitote. Skaitykite tyliai.
 
 Norėdami tęsti, pažiūrėkite į juodą tašką apatiniame dešiniajame ekrano kampe ir paspauskite **tarpo klavišą**.""",
-
     "instruction_screen_2": """Tekstai bus paskirstyti per kelis lapus. Prieš atsirandant kiekvienai naujai teksto daliai ekrane, viršutiniame kairiajame ekrano kampe matysite juodą tašką su baltu viduriu. Norėdami pereiti į kitą lapą, turite nukreipti akis į baltą taško centrą. Naudosime tai akių sekimo tikslumui patikrinti. Jei tikslumas bus žemas, gali tekti iš naujo sukalibruoti akių sekimo įrenginį. Eksperimento vykdytojas pasakys, ar to reikia. Jei ne, automatiškai pereisite prie kito teksto.
 
 Baigę skaityti tekstą kiekviename lape, atlikite tą pačią procedūrą, kad keliautumėte toliau. Pažvelkite į **juodą tašką** apatiniame dešiniajame ekrano kampe. Žiūrėdami į šį tašką, paspauskite **tarpo klavišą** ir tuomet atsiras kitas lapas. **Atkreipkite dėmesį, kad negalėsite grįžti į jau perskaitytą lapą.**
 
 Norėdami pereiti į kitą lapą, atlikite anksčiau nurodytą procedūrą.""",
-
-    "instruction_screen_3": """Po kiekvieno teksto jums bus pateikti keli teksto suvokimo klausimai. Kiekvienas klausimas bus pateiktas atskirame lape kartu su keturiais atsakymų variantais. **Teisingas atsakymas yra tik vienas.** Pasirinkite teisingą atsakymo variantą naudodami klaviatūros rodyklių klavišus. Atsakymas, kurį pasirinksite, paryškės. Kai pasirinksite jus tenkinantį atsakymą, paspauskite tarpo klavišą, kad patvirtintumėte pasirinkimą."""
+    "instruction_screen_3": """Po kiekvieno teksto jums bus pateikti keli teksto suvokimo klausimai. Kiekvienas klausimas bus pateiktas atskirame lape kartu su keturiais atsakymų variantais. **Teisingas atsakymas yra tik vienas.** Pasirinkite teisingą atsakymo variantą naudodami klaviatūros rodyklių klavišus. Atsakymas, kurį pasirinksite, paryškės. Kai pasirinksite jus tenkinantį atsakymą, paspauskite tarpo klavišą, kad patvirtintumėte pasirinkimą.""",
 }
 
 
@@ -325,7 +324,9 @@ def main():
 
     print("\nDone!")
     print("\nTo generate predefined instruction screens, you can call:")
-    print("  generate_instruction_image(text=INSTRUCTION_SCREENS['instruction_screen_1'], output_path='...')")
+    print(
+        "  generate_instruction_image(text=INSTRUCTION_SCREENS['instruction_screen_1'], output_path='...')"
+    )
 
 
 if __name__ == "__main__":

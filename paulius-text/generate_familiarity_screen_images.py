@@ -22,61 +22,62 @@ import os
 # ============================================================================
 
 # Question and options
-QUESTION_TEXT = "Tekstas yra suprantamas ir aiškus."
+QUESTION_TEXT = "Skaitydamas tekstą jaučiausi susierzinęs ar įsitempęs."
 OPTIONS = [
     "visiškai sutinku",
     "sutinku",
     "nei sutinku, nei nesutinku",
     "nesutinku",
-    "visiškai nesutinku"
+    "visiškai nesutinku",
 ]
 
 # Output settings
-OUTPUT_FILENAME = "familiarity_rating_screen_test.png"
+OUTPUT_FILENAME = "familiarity_rating_screen_6.png"
 OUTPUT_DIR = "generated_images/familiarity_screens"
 
 # Font settings
-QUESTION_FONT_SIZE = 36           # Font size for question text
-OPTION_FONT_SIZE = 32             # Font size for answer options
-LINE_SPACING = 1.5                # Multiplier for line height
+QUESTION_FONT_SIZE = 24  # Font size for question text
+OPTION_FONT_SIZE = 24  # Font size for answer options
+LINE_SPACING = 3.8  # Multiplier for line height
 FONT_PATH = "fonts/JetBrainsMono-Regular.ttf"
 
 # Image dimensions
-IMAGE_WIDTH = 1366                # Output image width in pixels
-IMAGE_HEIGHT = 1042               # Output image height in pixels
+IMAGE_WIDTH = 1366  # Output image width in pixels
+IMAGE_HEIGHT = 1042  # Output image height in pixels
 
 # Colors (RGB tuples)
 BACKGROUND_COLOR = (231, 230, 230)  # Light gray
-TEXT_COLOR = (0, 0, 0)              # Black
+TEXT_COLOR = (0, 0, 0)  # Black
 
 # Text positioning offsets (in pixels)
-HORIZONTAL_OFFSET = 0             # Positive = move right, Negative = move left
-VERTICAL_OFFSET = 0               # Positive = move down, Negative = move up
+HORIZONTAL_OFFSET = 0  # Positive = move right, Negative = move left
+VERTICAL_OFFSET = 0  # Positive = move down, Negative = move up
 
 # Margins (in pixels)
-MARGIN_LEFT = 84
-MARGIN_RIGHT = 77
+MARGIN_LEFT = 85
+MARGIN_RIGHT = 85
 MARGIN_TOP = 93
-MARGIN_BOTTOM = 122
+MARGIN_BOTTOM = 100
 
 # Option layout settings
-OPTION_VERTICAL_START = 250       # Y position where options start (from top)
-OPTION_SPACING = 80               # Vertical spacing between options
-OPTION_BULLET = "- "              # Prefix for each option (e.g., "- ", "• ", "1. ")
-OPTION_NUMBERING = False          # If True, number options (1., 2., 3., etc.)
+OPTION_VERTICAL_START = 290  # Y position where options start (from top)
+OPTION_SPACING = 90  # Vertical spacing between options
+OPTION_BULLET = "- "  # Prefix for each option (e.g., "- ", "• ", "1. ")
+OPTION_NUMBERING = False  # If True, number options (1., 2., 3., etc.)
 
 # Fixation dot settings (black dot with white middle in bottom right)
-ENABLE_FIXATION_DOT = True        # Set to False to disable the dot
-DOT_OUTER_RADIUS = 20             # Radius of black outer circle (in pixels)
-DOT_INNER_RADIUS = 8              # Radius of white inner circle (in pixels)
-DOT_X_OFFSET = 60                 # Distance from right edge (in pixels)
-DOT_Y_OFFSET = 60                 # Distance from bottom edge (in pixels)
-DOT_OUTER_COLOR = (0, 0, 0)       # Black
-DOT_INNER_COLOR = (255, 255, 255) # White
+ENABLE_FIXATION_DOT = True  # Set to False to disable the dot
+DOT_OUTER_RADIUS = 9  # Radius of black outer circle (in pixels)
+DOT_INNER_RADIUS = 3  # Radius of white inner circle (in pixels)
+DOT_X_OFFSET = 100  # Distance from right edge (in pixels)
+DOT_Y_OFFSET = 80  # Distance from bottom edge (in pixels)
+DOT_OUTER_COLOR = (0, 0, 0)  # Black
+DOT_INNER_COLOR = (255, 255, 255)  # White
 
 # ============================================================================
 # SCRIPT LOGIC - Do not modify below unless you know what you're doing
 # ============================================================================
+
 
 def wrap_text(text, font, max_width):
     """
@@ -84,22 +85,22 @@ def wrap_text(text, font, max_width):
     Handles \n as explicit line breaks.
     """
     lines = []
-    paragraphs = text.split('\n')
+    paragraphs = text.split("\n")
 
     for paragraph in paragraphs:
         if not paragraph.strip():
-            lines.append('')
+            lines.append("")
             continue
 
         words = paragraph.split()
         if not words:
-            lines.append('')
+            lines.append("")
             continue
 
         current_line = words[0]
 
         for word in words[1:]:
-            test_line = current_line + ' ' + word
+            test_line = current_line + " " + word
             bbox = font.getbbox(test_line)
             width = bbox[2] - bbox[0]
 
@@ -142,7 +143,7 @@ def generate_familiarity_image(
     dot_x_offset=DOT_X_OFFSET,
     dot_y_offset=DOT_Y_OFFSET,
     dot_outer_color=DOT_OUTER_COLOR,
-    dot_inner_color=DOT_INNER_COLOR
+    dot_inner_color=DOT_INNER_COLOR,
 ):
     """
     Generate a familiarity rating screen image with the specified parameters.
@@ -193,7 +194,7 @@ def generate_familiarity_image(
         option_font = ImageFont.load_default()
 
     # Create image
-    image = Image.new('RGB', (image_width, image_height), bg_color)
+    image = Image.new("RGB", (image_width, image_height), bg_color)
     draw = ImageDraw.Draw(image)
 
     # Calculate text area
@@ -254,7 +255,7 @@ def generate_familiarity_image(
             dot_center_x - dot_outer_radius,
             dot_center_y - dot_outer_radius,
             dot_center_x + dot_outer_radius,
-            dot_center_y + dot_outer_radius
+            dot_center_y + dot_outer_radius,
         ]
         draw.ellipse(outer_bbox, fill=dot_outer_color)
 
@@ -263,12 +264,12 @@ def generate_familiarity_image(
             dot_center_x - dot_inner_radius,
             dot_center_y - dot_inner_radius,
             dot_center_x + dot_inner_radius,
-            dot_center_y + dot_inner_radius
+            dot_center_y + dot_inner_radius,
         ]
         draw.ellipse(inner_bbox, fill=dot_inner_color)
 
     # Save image
-    image.save(output_path, 'PNG')
+    image.save(output_path, "PNG")
     print(f"Image saved to: {output_path}")
 
     return output_path
@@ -281,28 +282,52 @@ def generate_familiarity_image(
 FAMILIARITY_SCREENS = {
     "familiarity_rating_screen_1": {
         "question": "Ar esate skaitę šį tekstą arba klausęsi jo anksčiau?",
-        "options": ["Taip", "Ne", "Neprisimenu"]
+        "options": ["Taip", "Ne", "Neprisimenu"],
     },
     "familiarity_rating_screen_2": {
         "question": "Įvertinkite, kaip gerai jau žinojote šio teksto turinį. Apytiksliai kaip gerai?",
-        "options": ["1 – 0 %", "2 – 25 %", "3 – 50 %", "4 – 75 %", "5 – 100 %"]
+        "options": ["1 – 0 %", "2 – 25 %", "3 – 50 %", "4 – 75 %", "5 – 100 %"],
     },
     "familiarity_rating_screen_3": {
         "question": "Tekstas yra suprantamas ir aiškus.",
-        "options": ["visiškai sutinku", "sutinku", "nei sutinku, nei nesutinku", "nesutinku", "visiškai nesutinku"]
+        "options": [
+            "visiškai sutinku",
+            "sutinku",
+            "nei sutinku, nei nesutinku",
+            "nesutinku",
+            "visiškai nesutinku",
+        ],
     },
     "familiarity_rating_screen_4": {
         "question": "Tekstas yra sklandus ir skamba natūraliai.",
-        "options": ["visiškai sutinku", "sutinku", "nei sutinku, nei nesutinku", "nesutinku", "visiškai nesutinku"]
+        "options": [
+            "visiškai sutinku",
+            "sutinku",
+            "nei sutinku, nei nesutinku",
+            "nesutinku",
+            "visiškai nesutinku",
+        ],
     },
     "familiarity_rating_screen_5": {
         "question": "Šio teksto skaitymas ir supratimas pareikalavo daug pastangų.",
-        "options": ["visiškai sutinku", "sutinku", "nei sutinku, nei nesutinku", "nesutinku", "visiškai nesutinku"]
+        "options": [
+            "visiškai sutinku",
+            "sutinku",
+            "nei sutinku, nei nesutinku",
+            "nesutinku",
+            "visiškai nesutinku",
+        ],
     },
     "familiarity_rating_screen_6": {
         "question": "Skaitydamas tekstą jaučiausi susierzinęs ar įsitempęs.",
-        "options": ["visiškai sutinku", "sutinku", "nei sutinku, nei nesutinku", "nesutinku", "visiškai nesutinku"]
-    }
+        "options": [
+            "visiškai sutinku",
+            "sutinku",
+            "nei sutinku, nei nesutinku",
+            "nesutinku",
+            "visiškai nesutinku",
+        ],
+    },
 }
 
 
@@ -322,7 +347,7 @@ def generate_all_familiarity_screens(output_dir=OUTPUT_DIR, **kwargs):
             question=screen_data["question"],
             options=screen_data["options"],
             output_path=output_path,
-            **kwargs
+            **kwargs,
         )
 
     print(f"\nAll {len(FAMILIARITY_SCREENS)} familiarity screens generated!")
@@ -351,7 +376,9 @@ def main():
     print("  generate_all_familiarity_screens()")
     print("\nOr generate a specific screen:")
     print("  screen_data = FAMILIARITY_SCREENS['familiarity_rating_screen_3']")
-    print("  generate_familiarity_image(question=screen_data['question'], options=screen_data['options'], ...)")
+    print(
+        "  generate_familiarity_image(question=screen_data['question'], options=screen_data['options'], ...)"
+    )
 
 
 if __name__ == "__main__":

@@ -17,15 +17,15 @@ import os
 # ============================================================================
 
 # Text content - use \n for new lines/paragraph breaks
-TEXT_CONTENT = """Karvės pienas - Įžanga\nKai kuriose šalyse, pvz., Jungtinėse Amerikos Valstijose, gerti karvės pieną yra įprastas reiškinys.\nĮsivaizduokite, kad trys mokiniai Ana, Kristoferis ir Semas susitinka vienoje kavinukėje Jungtinėse Amerikos Valstijose. Jos savininkas neseniai iškabino lentelę su užrašu „Nuo balandžio 5 d. pas mus nebegalėsite užsisakyti karvės pieno. Vietoje jo galėsime pasiūlyti pieno pakaitalą, pagamintą iš sojos.“\nAna, Kristoferis ir Semas susidomi, kodėl kavinėje nebebus galima užsisakyti karvės pieno, todėl Ana savo išmaniojo telefono interneto naršyklės paieškos laukelyje įrašo „karvės pienas“. Draugai perskaito pirmąjį rastą šaltinį ir pradeda jį aptarinėti."""
+TEXT_CONTENT = """kadangi bendras šių teisių ir laisvių supratimas yra labai svarbus norint visapusiškai įgyvendinti šį įsipareigojimą,"""
 
 # Output settings
-OUTPUT_FILENAME = "Arg_PISACowsMilk_id4_page_1_lt .png"
-OUTPUT_DIR = "generated_images/text_stimuli/HUMAN/CowsMilk"
+OUTPUT_FILENAME = "Ins_HumanRights_id2_page_7_lt.png"
+OUTPUT_DIR = "generated_images/text_stimuli/MACHINE/HumanRights/"
 
 # Font settings
 FONT_SIZE = 24  # Font size in pixels
-LINE_SPACING = 3.6  # Multiplier for line height (1.0 = single space, 1.5 = 1.5x, etc.)
+LINE_SPACING = 3.8  # Multiplier for line height (1.0 = single space, 1.5 = 1.5x, etc.) | SignEYE uses 3.8 for 24px font
 FONT_PATH = "fonts/JetBrainsMono-Regular.ttf"
 
 # Image dimensions
@@ -41,8 +41,8 @@ HORIZONTAL_OFFSET = 10  # Positive = move right, Negative = move left
 VERTICAL_OFFSET = 0  # Positive = move down, Negative = move up
 
 # Margins (in pixels)
-MARGIN_LEFT = 110
-MARGIN_RIGHT = 120
+MARGIN_LEFT = 85
+MARGIN_RIGHT = 85
 MARGIN_TOP = 93
 MARGIN_BOTTOM = 10
 
