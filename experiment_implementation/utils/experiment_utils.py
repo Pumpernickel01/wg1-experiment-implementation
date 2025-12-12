@@ -154,6 +154,247 @@ def log_participant_text_assignment(participant_id: int, session_mode: SessionMo
     print(f"\n✓ Logged text assignments for participant {participant_id} to {tracking_excel_path}")
 
 
+def _adjust_column_widths(excel_path: str) -> None:
+    """
+    Auto-adjust column widths in an Excel file to fit the content.
+
+    Args:
+        excel_path: Path to the Excel file
+    """
+    from openpyxl import load_workbook
+    from openpyxl.utils import get_column_letter
+
+    wb = load_workbook(excel_path)
+    ws = wb.active
+
+    # Iterate through all columns
+    for column in ws.columns:
+        max_length = 0
+        column_letter = get_column_letter(column[0].column)
+
+        for cell in column:
+            try:
+                # Get the length of the cell value
+                if cell.value:
+                    cell_length = len(str(cell.value))
+                    if cell_length > max_length:
+                        max_length = cell_length
+            except:
+                pass
+
+        # Set column width with some padding (add 2 for padding)
+        # Limit maximum width to 100 to avoid extremely wide columns
+        adjusted_width = min(max_length + 2, 100)
+        ws.column_dimensions[column_letter].width = adjusted_width
+
+    wb.save(excel_path)
+
+
+def _reorder_excel_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Reorder Excel columns in a logical order:
+    1. participant_id, session_mode, session_date, question_version
+    2. For each trial (1-4): text_name, text_id, source, familiarity ratings, question answers
+    3. Questionnaire answers (pq_*) at the end
+    """
+    # Define the base columns that should come first
+    base_cols = ['participant_id', 'session_mode', 'session_date', 'question_version']
+
+    # Build ordered column list
+    ordered_cols = []
+
+    # Add base columns that exist
+    for col in base_cols:
+        if col in df.columns:
+            ordered_cols.append(col)
+
+    # Add trial columns in order (trials 1-4)
+    for trial_nr in range(1, 5):
+        # Trial info columns
+        trial_info_cols = [
+            f'trial_{trial_nr}_text_name',
+            f'trial_{trial_nr}_text_id',
+            f'trial_{trial_nr}_source',
+        ]
+        for col in trial_info_cols:
+            if col in df.columns:
+                ordered_cols.append(col)
+
+        # Familiarity rating columns (1-6, with labels)
+        for fam_nr in range(1, 7):
+            fam_col = f'trial_{trial_nr}_familiarity_{fam_nr}'
+            fam_label_col = f'trial_{trial_nr}_familiarity_{fam_nr}_label'
+            if fam_col in df.columns:
+                ordered_cols.append(fam_col)
+            if fam_label_col in df.columns:
+                ordered_cols.append(fam_label_col)
+
+        # Question answer columns (1-3 questions per trial)
+        for q_nr in range(1, 4):
+            q_cols = [
+                f'trial_{trial_nr}_q{q_nr}_key',
+                f'trial_{trial_nr}_q{q_nr}_correct',
+                f'trial_{trial_nr}_q{q_nr}_answer_type',
+                f'trial_{trial_nr}_q{q_nr}_answer_text',
+                f'trial_{trial_nr}_q{q_nr}_correct_answer',
+            ]
+            for col in q_cols:
+                if col in df.columns:
+                    ordered_cols.append(col)
+
+    # Add questionnaire columns (pq_*) at the end
+    pq_cols = sorted([col for col in df.columns if col.startswith('pq_')])
+    ordered_cols.extend(pq_cols)
+
+    # Add any remaining columns that weren't explicitly ordered
+    remaining_cols = [col for col in df.columns if col not in ordered_cols]
+    ordered_cols.extend(remaining_cols)
+
+    return df[ordered_cols]
+
+
+def update_participant_answers(participant_id: int, session_mode: SessionMode, trial_answers: dict) -> None:
+    """
+    Update the participant's row in the tracking Excel with their trial answers
+    (familiarity ratings and comprehension question answers).
+
+    Args:
+        participant_id: The participant's ID
+        session_mode: The session mode (core/pilot/test)
+        trial_answers: Dictionary with trial answers in format:
+            {trial_nr: {'stimulus_name': str, 'familiarity_1': int, ..., 'familiarity_6': int,
+                        'questions': [{'question_number': int, 'answer': str, 'correct': bool}, ...]}}
+    """
+    eye_tracking_dir = constants.EXP_ROOT_PATH / f'data/eye_tracking_data_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}'
+    tracking_excel_path = eye_tracking_dir / 'participant_text_assignments.xlsx'
+
+    if not tracking_excel_path.exists():
+        print(f"Warning: Tracking Excel file not found at {tracking_excel_path}")
+        return
+
+    # Read existing data
+    df = pd.read_excel(tracking_excel_path, engine='openpyxl')
+
+    # Convert participant_id to int for comparison (in case it's passed as string like "001")
+    try:
+        participant_id_int = int(participant_id)
+    except (ValueError, TypeError):
+        participant_id_int = participant_id
+
+    # Find the row for this participant and session mode
+    mask = (df['participant_id'] == participant_id_int) & (df['session_mode'] == session_mode.value)
+    if not mask.any():
+        print(f"Warning: No entry found for participant {participant_id} with session mode {session_mode.value}")
+        return
+
+    row_idx = df[mask].index[0]
+
+    # Familiarity rating labels mapping
+    # Screen 1 has 3 options (Yes/No/Don't remember)
+    familiarity_1_labels = {1: 'Taip', 2: 'Ne', 3: 'Neprisimenu'}
+    # Screen 2 has percentage options
+    familiarity_2_labels = {1: '0%', 2: '25%', 3: '50%', 4: '75%', 5: '100%'}
+    # Screens 3-6 have 5-point Likert scale
+    likert_labels = {
+        1: 'visiškai sutinku',
+        2: 'sutinku',
+        3: 'nei sutinku, nei nesutinku',
+        4: 'nesutinku',
+        5: 'visiškai nesutinku'
+    }
+
+    # Add columns for each trial's answers
+    for trial_nr, trial_data in trial_answers.items():
+        # Add familiarity ratings with both number and text label
+        for i in range(1, 7):
+            rating_value = trial_data.get(f'familiarity_{i}', '')
+            df.loc[row_idx, f'trial_{trial_nr}_familiarity_{i}'] = rating_value
+
+            # Add text label based on which familiarity screen
+            if rating_value != '' and rating_value is not None:
+                if i == 1:
+                    label = familiarity_1_labels.get(rating_value, '')
+                elif i == 2:
+                    label = familiarity_2_labels.get(rating_value, '')
+                else:
+                    label = likert_labels.get(rating_value, '')
+                df.loc[row_idx, f'trial_{trial_nr}_familiarity_{i}_label'] = label
+
+        # Add question answers (up to 3 questions per trial)
+        for q_idx, q_data in enumerate(trial_data.get('questions', []), 1):
+            # Save direction key pressed
+            df.loc[row_idx, f'trial_{trial_nr}_q{q_idx}_key'] = q_data.get('answer_key', q_data.get('answer', ''))
+            # Save whether correct
+            df.loc[row_idx, f'trial_{trial_nr}_q{q_idx}_correct'] = q_data.get('correct', '')
+            # Save the answer type (target, distractor_a, distractor_b, distractor_c)
+            df.loc[row_idx, f'trial_{trial_nr}_q{q_idx}_answer_type'] = q_data.get('answer_type', '')
+            # Save the answer text (what the participant chose)
+            df.loc[row_idx, f'trial_{trial_nr}_q{q_idx}_answer_text'] = q_data.get('answer_text', '')
+            # Save the correct answer text
+            df.loc[row_idx, f'trial_{trial_nr}_q{q_idx}_correct_answer'] = q_data.get('correct_answer_text', '')
+
+    # Reorder columns in logical order
+    df = _reorder_excel_columns(df)
+
+    # Write back to Excel
+    df.to_excel(tracking_excel_path, index=False, engine='openpyxl')
+
+    # Auto-adjust column widths
+    _adjust_column_widths(tracking_excel_path)
+
+    print(f"\n✓ Updated answers for participant {participant_id} in {tracking_excel_path}")
+
+
+def update_participant_questionnaire(participant_id: int, session_mode: SessionMode, questionnaire_data: dict) -> None:
+    """
+    Update the participant's row in the tracking Excel with their questionnaire answers.
+
+    Args:
+        participant_id: The participant's ID
+        session_mode: The session mode (core/pilot/test)
+        questionnaire_data: Dictionary with questionnaire answers
+    """
+    eye_tracking_dir = constants.EXP_ROOT_PATH / f'data/eye_tracking_data_{constants.LANGUAGE}_{constants.COUNTRY_CODE}_{constants.LAB_NUMBER}'
+    tracking_excel_path = eye_tracking_dir / 'participant_text_assignments.xlsx'
+
+    if not tracking_excel_path.exists():
+        print(f"Warning: Tracking Excel file not found at {tracking_excel_path}")
+        return
+
+    # Read existing data
+    df = pd.read_excel(tracking_excel_path, engine='openpyxl')
+
+    # Convert participant_id to int for comparison (in case it's passed as string like "001")
+    try:
+        participant_id_int = int(participant_id)
+    except (ValueError, TypeError):
+        participant_id_int = participant_id
+
+    # Find the row for this participant and session mode
+    mask = (df['participant_id'] == participant_id_int) & (df['session_mode'] == session_mode.value)
+    if not mask.any():
+        print(f"Warning: No entry found for participant {participant_id} with session mode {session_mode.value}")
+        return
+
+    row_idx = df[mask].index[0]
+
+    # Add questionnaire answers with 'pq_' prefix
+    for key, value in questionnaire_data.items():
+        col_name = f'pq_{key}'
+        df.loc[row_idx, col_name] = value
+
+    # Reorder columns in logical order (questionnaire at the end)
+    df = _reorder_excel_columns(df)
+
+    # Write back to Excel
+    df.to_excel(tracking_excel_path, index=False, engine='openpyxl')
+
+    # Auto-adjust column widths
+    _adjust_column_widths(tracking_excel_path)
+
+    print(f"\n✓ Updated questionnaire answers for participant {participant_id} in {tracking_excel_path}")
+
+
 def check_participant_already_exists(participant_id: int, dataset_type: str,
                                      participant_result_folder: str, session_mode: SessionMode) -> None:
     """

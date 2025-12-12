@@ -8,6 +8,8 @@ from PyQt6 import QtGui, QtWidgets
 from psychopy import gui
 
 import constants
+from utils.experiment_utils import update_participant_questionnaire
+from start_multipleye_session import SessionMode
 
 
 class EyeSignParticipantQuestionnaire:
@@ -15,12 +17,13 @@ class EyeSignParticipantQuestionnaire:
     Simplified questionnaire for EyeSign experiment focusing on hearing status and sign language proficiency.
     """
 
-    def __init__(self, participant_identifier: int, results_folder: str):
+    def __init__(self, participant_identifier: int, results_folder: str, session_mode: SessionMode = None):
         self.instructions, self.questions = self.load_data()
         self.participant_id = participant_identifier
         self.pq_data = {}
         self.confirmation_data = {}
         self.results_folder = results_folder
+        self.session_mode = session_mode
 
     def load_data(self):
         """
@@ -116,7 +119,7 @@ class EyeSignParticipantQuestionnaire:
 
     def _save_data(self):
         """
-        Save questionnaire data to JSON file.
+        Save questionnaire data to JSON file and to the tracking Excel.
         """
         result_file_name = (
             f'/{self.participant_id}_{constants.LANGUAGE}_'
@@ -129,6 +132,10 @@ class EyeSignParticipantQuestionnaire:
             json.dump(self.pq_data, f, indent=4, ensure_ascii=False)
 
         print(f"Saved questionnaire data to: {result_file_path}")
+
+        # Also save to the tracking Excel if session_mode is available
+        if self.session_mode:
+            update_participant_questionnaire(self.participant_id, self.session_mode, self.pq_data)
 
     def _show_questions(
         self,

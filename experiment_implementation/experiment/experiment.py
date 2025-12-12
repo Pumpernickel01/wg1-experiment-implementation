@@ -23,6 +23,7 @@ from pygaze.plugins import aoi
 from pygaze.mouse import Mouse
 
 from devices.screen import MultiplEyeScreen
+from utils.experiment_utils import update_participant_answers
 
 from start_multipleye_session import SessionMode
 
@@ -143,7 +144,11 @@ class Experiment:
             constants.FIXATION_TRIGGER_RADIUS * 2
             )
 
-        self.participant_questionnaire = EyeSignParticipantQuestionnaire(self.participant_id, self.abs_exp_path)
+        self.participant_questionnaire = EyeSignParticipantQuestionnaire(self.participant_id, self.abs_exp_path, self.session_mode)
+
+        # Dictionary to store participant answers for each trial
+        # Structure: {trial_number: {'familiarity_1': int, ..., 'familiarity_6': int, 'questions': [{'answer': str, 'correct': bool}, ...]}}
+        self.trial_answers = {}
 
     def _set_initial_tracker_vars(self):
         # turn off automatic calibration, should be manual!
@@ -459,24 +464,55 @@ class Experiment:
 
             # self._eye_tracker.log(f'!V TRIAL_VAR RT {int(core.getTime() - stimulus_timestamp) * 1000}')
             self._eye_tracker.start_recording()
-            # show three rating screens
-            self.show_rating_screen(
+            # show six rating screens and collect answers
+            familiarity_1 = self.show_rating_screen(
                 name='familiarity_rating_screen_1', trial_number=trial_nr,
                 screens=self.instruction_screens['familiarity_rating_screen_1'],
                 num_options=3, flag=flag
             )
 
-            self.show_rating_screen(
+            familiarity_2 = self.show_rating_screen(
                 name='familiarity_rating_screen_2', trial_number=trial_nr,
                 screens=self.instruction_screens['familiarity_rating_screen_2'],
                 num_options=5, flag=flag
             )
 
-            self.show_rating_screen(
-                name='subject_difficulty_screen', trial_number=trial_nr,
-                screens=self.instruction_screens['subject_difficulty_screen'],
+            familiarity_3 = self.show_rating_screen(
+                name='familiarity_rating_screen_3', trial_number=trial_nr,
+                screens=self.instruction_screens['familiarity_rating_screen_3'],
                 num_options=5, flag=flag
             )
+
+            familiarity_4 = self.show_rating_screen(
+                name='familiarity_rating_screen_4', trial_number=trial_nr,
+                screens=self.instruction_screens['familiarity_rating_screen_4'],
+                num_options=5, flag=flag
+            )
+
+            familiarity_5 = self.show_rating_screen(
+                name='familiarity_rating_screen_5', trial_number=trial_nr,
+                screens=self.instruction_screens['familiarity_rating_screen_5'],
+                num_options=5, flag=flag
+            )
+
+            familiarity_6 = self.show_rating_screen(
+                name='familiarity_rating_screen_6', trial_number=trial_nr,
+                screens=self.instruction_screens['familiarity_rating_screen_6'],
+                num_options=5, flag=flag
+            )
+
+            # Initialize trial answers dictionary for this trial (only for experiment trials, not practice)
+            if not practice:
+                self.trial_answers[trial_nr] = {
+                    'stimulus_name': stimulus_name,
+                    'familiarity_1': familiarity_1,
+                    'familiarity_2': familiarity_2,
+                    'familiarity_3': familiarity_3,
+                    'familiarity_4': familiarity_4,
+                    'familiarity_5': familiarity_5,
+                    'familiarity_6': familiarity_6,
+                    'questions': []
+                }
 
             total_questions = len(questions_pages)
             for question_number, question_dict in enumerate(questions_pages):
@@ -623,6 +659,28 @@ class Experiment:
                     f'{flag}trial_{trial_nr}_stimulus_{stimulus_name}_{stimulus_id}_question_{question_identifier}_answer_given_is_correct:{is_answer_correct}',
                 )
 
+                # Store question answer for experiment trials (not practice)
+                if not practice:
+                    # Build a mapping from direction key to (answer_text, answer_type)
+                    key_to_answer_info = {
+                        question_dict['target_key']: (question_dict['correct_answer'], 'target'),
+                        question_dict['distractor_a_key']: (question_dict['distractor_a'], 'distractor_a'),
+                        question_dict['distractor_b_key']: (question_dict['distractor_b'], 'distractor_b'),
+                        question_dict['distractor_c_key']: (question_dict['distractor_c'], 'distractor_c'),
+                    }
+                    # Get the text and type of the answer the participant chose
+                    answer_text, answer_type = key_to_answer_info.get(answer_chosen, (answer_chosen, 'unknown'))
+
+                    self.trial_answers[trial_nr]['questions'].append({
+                        'question_number': question_number,
+                        'question_identifier': question_identifier,
+                        'answer_key': answer_chosen,
+                        'answer_text': answer_text,
+                        'answer_type': answer_type,
+                        'correct_answer_text': question_dict['correct_answer'],
+                        'correct': is_answer_correct
+                    })
+
                 # stop eye tracking
                 #self._eye_tracker.stop_recording()
 
@@ -701,7 +759,7 @@ class Experiment:
         self._eye_tracker.log(f'!V image_path {page_path}')
 
     def show_rating_screen(self, name: str, trial_number: int, screens: dict,
-                           num_options: int, flag: str) -> None:
+                           num_options: int, flag: str) -> int:
 
         if constants.DUMMY_MODE:
             self._display.fill(screen=self.instruction_screens['fixation_screen']['screen'])
@@ -788,6 +846,9 @@ class Experiment:
 
         #self._eye_tracker.stop_recording()
         self._eye_tracker.log(f'stop_recording_{flag}trial_{trial_number}_{name}')
+
+        # Return the option number selected (1-based)
+        return option_num
 
     def _fixation_trigger(self, trial_id: int) -> bool | None:
         """
@@ -883,6 +944,10 @@ class Experiment:
         self.log_file.close()
         self._eye_tracker.close()
         self._display.close()
+
+        # Save trial answers (familiarity ratings and question answers) to Excel
+        if self.trial_answers:
+            update_participant_answers(self.participant_id, self.session_mode, self.trial_answers)
 
         if participant_questionnaire:
             self.participant_questionnaire.run_questionnaire()

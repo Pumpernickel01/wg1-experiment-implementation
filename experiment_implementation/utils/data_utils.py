@@ -204,8 +204,11 @@ def get_stimuli_screens(
             question_img_path = row['question_img_path']
             target = row['target']
             target_answer_key = row['target_key']
+            distractor_a = row['distractor_a']
             distractor_a_answer_key = row['distractor_a_key']
+            distractor_b = row['distractor_b']
             distractor_b_answer_key = row['distractor_b_key']
+            distractor_c = row['distractor_c']
             distractor_c_answer_key = row['distractor_c_key']
 
             logfile.write(
@@ -278,8 +281,11 @@ def get_stimuli_screens(
                         'question_screen_select_left': question_screen_select_left,
                         'correct_answer': target,
                         'target_key': target_answer_key,
+                        'distractor_a': distractor_a,
                         'distractor_a_key': distractor_a_answer_key,
+                        'distractor_b': distractor_b,
                         'distractor_b_key': distractor_b_answer_key,
+                        'distractor_c': distractor_c,
                         'distractor_c_key': distractor_c_answer_key,
                         'path': norm_img_path,
                         'relative_path': question_img_path,
@@ -343,7 +349,10 @@ def get_instruction_screens(
 
         if (row['instruction_screen_name'] == 'familiarity_rating_screen_1'
                 or row['instruction_screen_name'] == 'familiarity_rating_screen_2'
-                or row['instruction_screen_name'] == 'subject_difficulty_screen'):
+                or row['instruction_screen_name'] == 'familiarity_rating_screen_3'
+                or row['instruction_screen_name'] == 'familiarity_rating_screen_4'
+                or row['instruction_screen_name'] == 'familiarity_rating_screen_5'
+                or row['instruction_screen_name'] == 'familiarity_rating_screen_6'):
 
             # create a screen once normal and 5 times with each of the options highlighted
             initial_screen = MultiplEyeScreen()
@@ -396,7 +405,7 @@ def get_instruction_screens(
                 'relative_path': relative_img_path,
             }
 
-            if not row['instruction_screen_name'] == 'familiarity_rating_screen_1':
+            if row['instruction_screen_name'] != 'familiarity_rating_screen_1':
                 screen_select_4 = MultiplEyeScreen()
                 screen_select_4.draw_image(
                     image=Path(norm_screen_path),
