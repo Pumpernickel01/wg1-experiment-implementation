@@ -243,8 +243,24 @@ def _reorder_excel_columns(df: pd.DataFrame) -> pd.DataFrame:
                     ordered_cols.append(col)
 
     # Add questionnaire columns (pq_*) at the end
-    pq_cols = sorted([col for col in df.columns if col.startswith('pq_')])
-    ordered_cols.extend(pq_cols)
+    # Sort them numerically by extracting question numbers
+    pq_cols = [col for col in df.columns if col.startswith('pq_')]
+
+    def pq_sort_key(col_name):
+        """Extract question number for proper numerical sorting"""
+        import re
+        # Try to find a number in the column name (e.g., pq_question_1, pq_question_10)
+        match = re.search(r'question_(\d+)', col_name)
+        if match:
+            # Return tuple: (question_number, full_column_name)
+            # This sorts by question number first, then by column name for ties
+            return (int(match.group(1)), col_name)
+        else:
+            # For non-question columns (like pq_other_field), sort alphabetically at the end
+            return (999999, col_name)
+
+    pq_cols_sorted = sorted(pq_cols, key=pq_sort_key)
+    ordered_cols.extend(pq_cols_sorted)
 
     # Add any remaining columns that weren't explicitly ordered
     remaining_cols = [col for col in df.columns if col not in ordered_cols]

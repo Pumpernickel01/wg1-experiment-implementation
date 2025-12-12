@@ -278,8 +278,6 @@ class EyeSignParticipantQuestionnaire:
                         label="Prašome patikslinti:",
                         initial=existing_data.get(kita_key, '')
                     )
-                    # Store reference to hide/show based on selection
-                    # Note: Initial visibility will be handled after dialog is created
             else:
                 # Free text field (for text_box type)
                 question_text_label = pq_gui.addText(self.questions[question_id]["pq_question_text"])
@@ -340,6 +338,61 @@ class EyeSignParticipantQuestionnaire:
 
         pq_gui.layout.setColumnStretch(0, 1)
         pq_gui.layout.setColumnStretch(1, 0)
+
+        # Handle dynamic visibility of "kita" specification fields
+        # Find the input widgets and set up visibility based on dropdown selection
+        kita_field_widgets = {}
+        for question_key, kita_key in kita_questions.items():
+            # Find the kita specification field widgets (label and input)
+            for row in range(pq_gui.layout.rowCount()):
+                label_item = pq_gui.layout.itemAtPosition(row, 0)
+                input_item = pq_gui.layout.itemAtPosition(row, 1)
+
+                if label_item and input_item:
+                    label_widget = label_item.widget()
+                    input_widget = input_item.widget()
+
+                    # Check if this is the kita specification field by looking at the label text
+                    if isinstance(label_widget, QtWidgets.QLabel):
+                        if label_widget.text() == "Prašome patikslinti:":
+                            # Store the widgets for this kita field
+                            kita_field_widgets[kita_key] = {
+                                'label': label_widget,
+                                'input': input_widget,
+                                'row': row
+                            }
+
+                            # Find the corresponding question dropdown
+                            # Look backwards from current row to find the question dropdown
+                            question_dropdown = None
+                            for prev_row in range(row - 1, -1, -1):
+                                prev_input_item = pq_gui.layout.itemAtPosition(prev_row, 1)
+                                if prev_input_item:
+                                    prev_widget = prev_input_item.widget()
+                                    # Check if it's a ComboBox (dropdown)
+                                    if isinstance(prev_widget, QtWidgets.QComboBox):
+                                        question_dropdown = prev_widget
+                                        break
+
+                            if question_dropdown:
+                                # Set initial visibility based on current selection
+                                current_value = existing_data.get(question_key, '')
+                                is_kita_selected = current_value.lower() == 'kita'
+                                label_widget.setVisible(is_kita_selected)
+                                input_widget.setVisible(is_kita_selected)
+
+                                # Create a callback to show/hide the field when dropdown changes
+                                def make_kita_callback(dropdown, lbl, inp):
+                                    def on_change(index):
+                                        selected_text = dropdown.currentText()
+                                        should_show = selected_text.lower() == 'kita'
+                                        lbl.setVisible(should_show)
+                                        inp.setVisible(should_show)
+                                    return on_change
+
+                                question_dropdown.currentIndexChanged.connect(
+                                    make_kita_callback(question_dropdown, label_widget, input_widget)
+                                )
 
         # Show dialog
         ok_data = pq_gui.show()
