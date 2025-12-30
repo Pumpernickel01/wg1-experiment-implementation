@@ -13,7 +13,8 @@
       "Bash(python read_excel_temp.py:*)",
       "Bash(copy /Y:*)",
       "Bash(python copy_file.py:*)",
-      "Bash(echo:*)"
+      "Bash(echo:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

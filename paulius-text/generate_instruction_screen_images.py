@@ -22,10 +22,10 @@ import re
 # ============================================================================
 
 # Text content - use \n for new lines/paragraph breaks, **text** for bold
-TEXT_CONTENT = """Po kiekvieno teksto jums bus pateikti keli teksto suvokimo klausimai. Kiekvienas klausimas bus pateiktas atskirame lape kartu su keturiais atsakymų variantais. **Teisingas atsakymas yra tik vienas.** Pasirinkite teisingą atsakymo variantą naudodami klaviatūros rodyklių klavišus. Atsakymas, kurį pasirinksite, paryškės. Kai pasirinksite jus tenkinantį atsakymą, paspauskite tarpo klavišą, kad patvirtintumėte pasirinkimą."""
+TEXT_CONTENT = """Skaitysite keletą skirtingų tipų tekstų ir atsakysite į teksto suvokimo klausimus. Tekstai skiriasi savo turiniu ir išdėstymu. Kai kurie iš jų yra ilgesni, kiti – trumpesni. Tekstuose gali būti neįprastų žodžių, o patys tekstai yra skirtingų stilių ir sudėtingumo. Gali būti, kad jums sunkiai seksis suprasti kai kuriuos tekstų aspektus, tačiau tai natūralu. Klausimai taip pat yra įvairūs. Kai kurie yra sudėtingesni, o kiti gali būti lengvesni.\nKiekvieną tekstą skaitykite natūraliai, taip, kaip paprastai skaitote. Skaitykite tyliai. Kiekvieną tekstą skaitykite vieną kartą.\nNorėdami tęsti, pažiūrėkite į juodą tašką apatiniame dešiniajame ekrano kampe ir paspauskite tarpo klavišą."""
 
 # Output settings
-OUTPUT_FILENAME = "instruction_screen_3.png"
+OUTPUT_FILENAME = "instruction_screen_1_LT.png"
 OUTPUT_DIR = "generated_images/instruction_screens"
 
 # Font settings
